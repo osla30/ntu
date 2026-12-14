@@ -1993,9 +1993,9 @@
         .replace(/'/g, "&#39;");
     }
 
-    // Build Default Data faithfully modeled on the 3 actual fish room photos!
-    function createDefaultData() {
-      const racks = [
+    // Build Default Racks (A, B, C)
+    function createDefaultRacks() {
+      return [
         {
           id: "rack_a",
           code: "A",
@@ -2045,6 +2045,15 @@
           note: "側邊預備與配魚系統架，配置獨立循環幫浦與紫外線殺菌燈。"
         }
       ];
+    }
+
+    function createEmptyData() {
+      return { version: 2, racks: createDefaultRacks(), tanks: [] };
+    }
+
+    // Build Default Data faithfully modeled on the 3 actual fish room photos!
+    function createDefaultData() {
+      const racks = createDefaultRacks();
 
       const mk = (rackId, tier, startSlot, size, opts = {}) => {
         const sizeOpt = getSizeOption(size);
@@ -2198,7 +2207,7 @@
       } catch (e) {
         console.warn("Failed to parse saved fishroom data:", e);
       }
-      return createDefaultData();
+      return createEmptyData();
     }
 
     function persist(pushUndo = true) {
