@@ -1,0 +1,4264 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>虛擬魚房 | FishRoom</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --text-light: #94a3b8;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #f0f9ff;
+      --primary-border: #bae6fd;
+      --amber: #f59e0b;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --font-sans: Inter, "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+    button { cursor: pointer; background: none; border: none; }
+    .font-mono { font-family: var(--font-mono); }
+
+    /* Layout Shell */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 58px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex-shrink: 0;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0284c7, #0d9488);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 420px;
+      position: relative;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-light);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      padding: 0 68px 0 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      font-size: 13px;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .search-input:focus {
+      outline: none;
+      background: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .kbd-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .search-clear {
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      display: grid;
+      place-items: center;
+      color: var(--text-muted);
+      background: #e2e8f0;
+      font-size: 12px;
+    }
+    .search-clear:hover { background: #cbd5e1; color: #0f172a; }
+
+    .view-tabs {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .view-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 0.15s;
+    }
+    .view-tab:hover { color: var(--text); }
+    .view-tab.active {
+      background: #fff;
+      color: var(--primary);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #334155;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      background: #f8fafc;
+      border-color: var(--border-strong);
+      color: #0f172a;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+      color: #fff;
+    }
+    .btn-amber {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+    .btn-amber:hover:not(:disabled) { background: #fef3c7; }
+    .btn-danger {
+      background: #fff1f2;
+      border-color: #fecdd3;
+      color: #be123c;
+    }
+    .btn-danger:hover:not(:disabled) { background: #ffe4e6; }
+    .btn-sm { height: 29px; padding: 0 9px; font-size: 12px; border-radius: 7px; }
+    .btn-icon { width: 34px; padding: 0; }
+
+    .save-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid #a7f3d0;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .save-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 99px;
+      background: var(--emerald);
+    }
+
+    /* Main Workspace Grid */
+    .workspace {
+      flex: 1;
+      display: flex;
+      min-height: calc(100vh - 58px);
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 238px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: calc(100vh - 58px);
+      position: sticky;
+      top: 58px;
+      transition: width 0.2s, opacity 0.2s;
+    }
+    .sidebar.collapsed {
+      width: 0;
+      border-right: none;
+      overflow: hidden;
+      opacity: 0;
+    }
+    .side-section {
+      padding: 14px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .side-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .stat-num {
+      font-size: 19px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      line-height: 1.15;
+      color: #0f172a;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .rack-nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rack-nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      transition: all 0.15s;
+    }
+    .rack-nav-item:hover {
+      border-color: var(--primary-border);
+      background: #f8fafc;
+    }
+    .rack-nav-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .rack-nav-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .rack-nav-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rack-temp-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1px solid #cffafe;
+    }
+    .rack-nav-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .mini-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: #e2e8f0;
+      margin-top: 6px;
+      overflow: hidden;
+      display: flex;
+    }
+    .mini-bar-active { background: #0284c7; }
+    .mini-bar-clear { background: #94a3b8; }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .chip {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .chip.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      display: inline-block;
+    }
+    .filter-select {
+      width: 100%;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      padding: 0 8px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 18px 20px 40px;
+      overflow-x: auto;
+    }
+
+    /* Status / Alert Strip */
+    .alert-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: #fff;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-xs);
+    }
+    .alert-strip.has-warn {
+      background: linear-gradient(90deg, #fffbeb 0%, #ffffff 55%);
+      border-color: #fde68a;
+    }
+    .alert-strip.move-banner {
+      background: linear-gradient(90deg, #e0f2fe 0%, #f0f9ff 100%);
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+    }
+    .alert-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: #334155;
+    }
+    .alert-pill.warn { color: #b45309; }
+    .alert-pill.ok { color: #047857; }
+    .alert-pill.info { color: #0369a1; }
+
+    /* Room Overview Floorplan */
+    .room-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-heading {
+      font-size: 17px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }
+    .section-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .floorplan-card {
+      background: linear-gradient(180deg, #fdfcf9 0%, #f5f4ef 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+      overflow: hidden;
+    }
+    .floorplan-grid-bg {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.13) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .floorplan-inner {
+      position: relative;
+      z-index: 1;
+    }
+    .room-label-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .room-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border);
+      color: #334155;
+    }
+
+    .room-racks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .room-rack-card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-xs);
+      cursor: pointer;
+      transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .room-rack-card:hover {
+      transform: translateY(-2px);
+      border-color: #38bdf8;
+      box-shadow: var(--shadow-md);
+    }
+    .room-rack-card.search-hit {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+    .room-rack-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .room-rack-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .room-rack-loc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .room-rack-params {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .param-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }
+    .param-pill.temp { background: #ecfeff; color: #0e7490; border-color: #bae6fd; }
+    .param-pill.hit { background: #fef3c7; color: #b45309; border-color: #fcd34d; }
+
+    /* Miniature Rack Preview inside Room Overview */
+    .mini-rack-frame {
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      padding: 6px;
+      border-radius: 9px;
+      border: 1px solid #94a3b8;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .mini-tier {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .mini-tier-lbl {
+      width: 20px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #475569;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .mini-tier-slots {
+      flex: 1;
+      display: grid;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 3px;
+      border-radius: 5px;
+      border-bottom: 2px solid #94a3b8;
+    }
+    .mini-slot {
+      height: 18px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+    }
+    .mini-slot.empty {
+      background: rgba(226, 232, 240, 0.55);
+      border: 1px dashed #cbd5e1;
+    }
+    .mini-slot.clear {
+      background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(226,232,240,0.85));
+      border-color: #94a3b8;
+    }
+    .mini-slot.active {
+      background: linear-gradient(180deg, #60a5fa, #2563eb);
+      border-color: #1d4ed8;
+    }
+    .mini-slot.cyan {
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-color: #0369a1;
+    }
+    .mini-slot.watch {
+      background: linear-gradient(180deg, #fbbf24, #d97706);
+      border-color: #b45309;
+    }
+    .mini-slot.hit {
+      outline: 2px solid #f59e0b;
+      outline-offset: 0;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.8);
+      z-index: 2;
+    }
+    .mini-slot.dim { opacity: 0.22; }
+
+    .room-rack-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding-top: 2px;
+    }
+    .room-workbench {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px dashed #cbd5e1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: #475569;
+    }
+
+    /* Rack Front View (Realistic Stainless Steel Zebrafish Rack) */
+    .rack-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rack-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .rack-tab {
+      padding: 6px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+    }
+    .rack-tab:hover { border-color: #94a3b8; color: #0f172a; }
+    .rack-tab.active {
+      background: #0f172a;
+      border-color: #0f172a;
+      color: #fff;
+    }
+    .rack-tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .rack-stage-layout {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .rack-unit-wrap {
+      flex: 1;
+      min-width: 680px;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+    }
+
+    /* White Control Box on Side of Rack (just like Photos 1, 2, 3) */
+    .control-box {
+      width: 72px;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      border: 1.5px solid #cbd5e1;
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s;
+      box-shadow: inset -2px 0 6px rgba(15, 23, 42, 0.04);
+    }
+    .control-box:hover { background: #fff; }
+    .ctrl-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      background: #e2e8f0;
+      padding: 2px 7px;
+      border-radius: 5px;
+      text-align: center;
+      width: 100%;
+    }
+    .ctrl-led-screen {
+      width: 100%;
+      background: #0f172a;
+      color: #f87171;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      padding: 5px 2px;
+      border-radius: 6px;
+      border: 2px solid #475569;
+      letter-spacing: 0.03em;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.6);
+    }
+    .ctrl-led-sub {
+      font-size: 9px;
+      color: #94a3b8;
+      display: block;
+      margin-top: 1px;
+    }
+    .ctrl-metrics {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ctrl-metric {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 5px;
+      text-align: center;
+    }
+    .ctrl-metric-k { font-size: 9px; color: var(--text-muted); font-weight: 600; }
+    .ctrl-metric-v { font-size: 11px; font-family: var(--font-mono); font-weight: 700; color: #0f172a; }
+    .ctrl-lights {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .ctrl-light-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: #475569;
+      font-weight: 600;
+      padding: 2px 3px;
+    }
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 99px;
+      background: #22c55e;
+      box-shadow: 0 0 6px rgba(34, 197, 94, 0.7);
+    }
+    .led-dot.off {
+      background: #94a3b8;
+      box-shadow: none;
+    }
+    .led-dot.warn {
+      background: #f59e0b;
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.7);
+    }
+
+    /* Stainless Steel Frame */
+    .steel-frame {
+      flex: 1;
+      background: linear-gradient(180deg, #e8edf2 0%, #dbe3ec 100%);
+      border: 3px solid #94a3b8;
+      border-radius: 0 12px 12px 12px;
+      padding: 10px 10px 12px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8), var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tier-block {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      overflow: visible;
+      box-shadow: 0 2px 4px rgba(15, 23, 42, 0.04);
+    }
+
+    /* PVC Water Supply Pipe & Valve Strip */
+    .pvc-bar {
+      height: 23px;
+      background: linear-gradient(180deg, #efe7d8 0%, #dfd2bc 55%, #cfc0a6 100%);
+      border-bottom: 1px solid #b9a789;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      align-items: center;
+      padding: 0 5px 0 30px;
+      position: relative;
+    }
+    .tier-tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 26px;
+      background: #334155;
+      color: #fff;
+      border-radius: 8px 0 0 0;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.02em;
+    }
+    .valve-row {
+      flex: 1;
+      display: grid;
+      gap: 4px;
+    }
+    .valve-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: #6b5b43;
+      font-weight: 700;
+    }
+    .valve-knob {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      background: #2563eb;
+      border: 1px solid #1e3a8a;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.2);
+    }
+    .valve-knob.closed {
+      background: #cbd5e1;
+      border-color: #64748b;
+    }
+
+    /* Tank Shelf Row */
+    .shelf-row {
+      display: flex;
+      align-items: stretch;
+      padding: 7px 5px 0 30px;
+      position: relative;
+      background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 40%, #eef2f6 100%);
+    }
+    .shelf-side-rail {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 26px;
+      background: linear-gradient(90deg, #cbd5e1, #e2e8f0);
+      border-right: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 9.5px;
+      color: #64748b;
+      font-weight: 700;
+      writing-mode: vertical-rl;
+      letter-spacing: 0.08em;
+    }
+    .shelf-grid {
+      flex: 1;
+      display: grid;
+      gap: 4px;
+      padding-bottom: 7px;
+      align-items: stretch;
+    }
+    .steel-shelf-lip {
+      height: 7px;
+      background: linear-gradient(180deg, #cbd5e1 0%, #94a3b8 65%, #64748b 100%);
+      border-top: 1px solid #e2e8f0;
+      border-radius: 0 0 8px 8px;
+    }
+
+    /* Empty Slot */
+    .empty-slot {
+      min-height: 112px;
+      border-radius: 7px;
+      border: 1.5px dashed #cbd5e1;
+      background: rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: #94a3b8;
+      font-size: 11px;
+      transition: all 0.14s;
+      position: relative;
+    }
+    .empty-slot:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .empty-slot .slot-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      opacity: 0.75;
+    }
+    .empty-slot.move-target {
+      border-color: #0284c7;
+      border-style: solid;
+      background: rgba(14, 165, 233, 0.14);
+      color: #0369a1;
+      box-shadow: inset 0 0 0 1px rgba(2, 132, 199, 0.25);
+    }
+    .empty-slot.move-target:hover {
+      background: rgba(14, 165, 233, 0.25);
+      transform: translateY(-1px);
+    }
+    .empty-slot.move-blocked {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Realistic Polycarbonate Zebrafish Tank */
+    .tank-card {
+      min-height: 112px;
+      border-radius: 6px 6px 8px 8px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 5px 5px;
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s, opacity 0.15s;
+      overflow: hidden;
+      user-select: none;
+    }
+    .tank-card:hover {
+      transform: translateY(-2px);
+      z-index: 5;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+    }
+    .tank-card.selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      z-index: 10;
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.35), 0 8px 20px rgba(245, 158, 11, 0.45);
+    }
+    .tank-card.search-hit {
+      outline: 2.5px solid #f59e0b;
+      outline-offset: 1px;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25), 0 6px 16px rgba(245, 158, 11, 0.32);
+      z-index: 7;
+    }
+    .tank-card.dimmed {
+      opacity: 0.24;
+      filter: saturate(0.4);
+    }
+    .tank-card.move-source {
+      outline: 2.5px dashed #0284c7;
+      outline-offset: 2px;
+      opacity: 0.7;
+    }
+    .tank-card.swap-target {
+      outline: 2px solid #0ea5e9;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.22);
+    }
+    .tank-card.multi-selected {
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      z-index: 10;
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.38), 0 8px 20px rgba(245, 158, 11, 0.48);
+    }
+    .multi-check {
+      position: absolute;
+      bottom: 18px;
+      right: 4px;
+      z-index: 6;
+      width: 18px;
+      height: 18px;
+      border-radius: 99px;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      border: 1.5px solid #fff;
+      box-shadow: 0 2px 6px rgba(180, 83, 9, 0.55);
+      pointer-events: none;
+    }
+    .tank-card.locate-pulse {
+      overflow: visible;
+      z-index: 25;
+      outline: 3px solid #f59e0b;
+      outline-offset: 2px;
+      animation: tankLocateBounce 1.5s cubic-bezier(0.22, 1, 0.36, 1) 2 forwards;
+    }
+    @keyframes tankLocateBounce {
+      0% {
+        transform: translateY(0) scale(1);
+        box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.9), 0 8px 20px rgba(245, 158, 11, 0.45);
+      }
+      22% {
+        transform: translateY(-9px) scale(1.06);
+        box-shadow: 0 0 0 9px rgba(245, 158, 11, 0.32), 0 16px 30px rgba(245, 158, 11, 0.6);
+      }
+      46% {
+        transform: translateY(0) scale(1.01);
+        box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.7), 0 8px 18px rgba(245, 158, 11, 0.4);
+      }
+      68% {
+        transform: translateY(-6px) scale(1.04);
+        box-shadow: 0 0 0 10px rgba(245, 158, 11, 0.22), 0 12px 26px rgba(245, 158, 11, 0.52);
+      }
+      100% {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.65), 0 10px 24px rgba(245, 158, 11, 0.48);
+      }
+    }
+    .locate-pin {
+      position: absolute;
+      top: -24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: #f59e0b;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 99px;
+      white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.45);
+      pointer-events: none;
+    }
+    .locate-pin::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -4px;
+      transform: translateX(-50%);
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid #f59e0b;
+    }
+
+    /* Tank Visual Variants (Cobalt Blue, Bright Cyan, Clear Empty, Quarantine Amber) */
+    .tank-blue {
+      background: linear-gradient(180deg, #93c5fd 0%, #60a5fa 14%, #3b82f6 52%, #2563eb 100%);
+      border: 1.5px solid #1d4ed8;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45), inset 0 -4px 8px rgba(30, 58, 138, 0.28);
+    }
+    .tank-cyan {
+      background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 18%, #0ea5e9 58%, #0284c7 100%);
+      border: 1.5px solid #0369a1;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.5), inset 0 -4px 8px rgba(7, 89, 133, 0.25);
+    }
+    .tank-clear {
+      background: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(241,245,249,0.82) 35%, rgba(226,232,240,0.72) 100%);
+      border: 1.5px solid #94a3b8;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.9), inset 0 -3px 6px rgba(148, 163, 184, 0.2);
+    }
+    .tank-watch {
+      background: linear-gradient(180deg, #fde68a 0%, #fbbf24 22%, #f59e0b 65%, #d97706 100%);
+      border: 1.5px solid #b45309;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,0.45);
+    }
+
+    /* Tank Lid & Black Drip Tube */
+    .tank-lid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 7px;
+      border-radius: 5px 5px 0 0;
+      background: rgba(30, 58, 138, 0.45);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+    .tank-water-line {
+      position: absolute;
+      top: 15px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.32);
+      pointer-events: none;
+    }
+    .tank-hose {
+      position: absolute;
+      top: -2px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2.5px;
+      height: 22px;
+      background: #1e293b;
+      border-radius: 0 0 2px 2px;
+      opacity: 0.72;
+      pointer-events: none;
+    }
+
+    /* White Lab Card Sticker on Front of Tank (Directly inspired by Photo 1 & 2!) */
+    .tank-label-paper {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #334155;
+      border-radius: 3px;
+      padding: 4px 4px 3px;
+      margin-top: 17px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 66px;
+    }
+    .tank-span-1 .tank-label-paper {
+      padding: 3px 3px 2px;
+    }
+    .tank-tape-top {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 6px;
+      border-radius: 1px;
+      opacity: 0.92;
+      box-shadow: 0 1px 1px rgba(0,0,0,0.12);
+    }
+    .tank-card-strain {
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      word-break: break-word;
+    }
+    .tank-span-2 .tank-card-strain,
+    .tank-span-3 .tank-card-strain {
+      font-size: 11.5px;
+      letter-spacing: -0.01em;
+      -webkit-line-clamp: 2;
+    }
+    .tank-card-meta {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .tank-span-2 .tank-card-meta,
+    .tank-span-3 .tank-card-meta {
+      font-size: 10px;
+    }
+    .tank-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      font-size: 9px;
+      color: #64748b;
+      margin-top: auto;
+      min-width: 0;
+    }
+    .tank-dot-sticker {
+      width: 7px;
+      height: 7px;
+      border-radius: 99px;
+      flex-shrink: 0;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .tank-size-tag {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      z-index: 3;
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      line-height: 1;
+      padding: 2px 4px;
+      border-radius: 3px;
+      background: rgba(15, 23, 42, 0.32);
+      color: rgba(255, 255, 255, 0.95);
+      pointer-events: none;
+    }
+    .tank-clear .tank-size-tag {
+      background: rgba(148, 163, 184, 0.22);
+      color: #475569;
+    }
+    .sex-tape {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      z-index: 3;
+      background: #fef08a;
+      color: #713f12;
+      border: 1px solid #eab308;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 1.5px 3.5px;
+      border-radius: 3px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+    }
+    .sex-tape.female { background: #fce7f3; color: #9d174d; border-color: #f472b6; }
+    .sex-tape.male { background: #fef08a; color: #854d0e; border-color: #eab308; }
+    .sex-tape.fry { background: #ccfbf1; color: #115e59; border-color: #2dd4bf; }
+
+    .age-badge {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      font-weight: 700;
+      padding: 0 3px;
+      border-radius: 3px;
+      background: #f1f5f9;
+      color: #334155;
+      white-space: nowrap;
+    }
+    .age-badge.old {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .tank-bottom-strip {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      color: rgba(255, 255, 255, 0.94);
+      padding-top: 3px;
+      text-shadow: 0 1px 2px rgba(15, 23, 42, 0.45);
+    }
+    .tank-clear .tank-bottom-strip {
+      color: #64748b;
+      text-shadow: none;
+    }
+    .clear-tank-center {
+      position: relative;
+      z-index: 2;
+      margin: auto 0;
+      text-align: center;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .clear-tank-sub {
+      font-size: 9.5px;
+      color: #94a3b8;
+      font-family: var(--font-mono);
+    }
+
+    /* Sump Bar at Bottom of Rack */
+    .sump-bar {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      color: #cbd5e1;
+      border-radius: 7px;
+      padding: 6px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .sump-pipes {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    /* Right Inspector Panel */
+    .inspector {
+      width: 300px;
+      flex-shrink: 0;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+      position: sticky;
+      top: 74px;
+      max-height: calc(100vh - 92px);
+      display: flex;
+      flex-direction: column;
+    }
+    .inspector-head {
+      padding: 13px 15px;
+      border-bottom: 1px solid #f1f5f9;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .inspector-body {
+      padding: 14px 15px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .inspector-empty {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .inspector-empty-icon {
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 10px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #64748b;
+      display: grid;
+      place-items: center;
+    }
+
+    .pos-badge {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #fff;
+    }
+    .kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .kv-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .kv-label { font-size: 10.5px; color: var(--text-muted); font-weight: 600; }
+    .kv-val { font-size: 13px; font-weight: 700; color: #0f172a; margin-top: 1px; }
+
+    .counter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    .counter-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .counter-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--primary-border);
+      font-weight: 800;
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+    .counter-btn:hover { background: var(--primary); color: #fff; }
+    .counter-val {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 800;
+      min-width: 34px;
+      text-align: center;
+      color: #0f172a;
+    }
+
+    /* List Table View */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: auto;
+      max-height: calc(100vh - 210px);
+      box-shadow: var(--shadow-xs);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 12.5px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 11px;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+    .data-table th:hover { color: #0f172a; background: #e2e8f0; }
+    .data-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: middle;
+      background: #fff;
+      transition: background-color 0.12s;
+    }
+    .data-table .age-badge {
+      font-size: 12.5px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+    .data-table tbody tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    .data-table tbody tr { cursor: pointer; }
+    .data-table tbody tr:hover td {
+      background: #dbeafe !important;
+    }
+    .data-table tbody tr:hover td:first-child {
+      box-shadow: inset 3px 0 0 #0284c7;
+    }
+    .data-table tbody tr.list-selected td {
+      background: #fef3c7 !important;
+      border-top: 1.5px solid #f59e0b;
+      border-bottom: 1.5px solid #f59e0b;
+    }
+    .data-table tbody tr.list-selected td:first-child {
+      box-shadow: inset 4px 0 0 #d97706;
+    }
+    .data-table tbody tr.list-selected:hover td {
+      background: #fde68a !important;
+    }
+    .data-table tbody tr.list-locate-pulse td {
+      background: #fef3c7 !important;
+      border-top: 1.5px solid #f59e0b;
+      border-bottom: 1.5px solid #f59e0b;
+      animation: listRowGlow 1.3s ease-in-out 3;
+    }
+    .data-table tbody tr.list-locate-pulse td:first-child {
+      box-shadow: inset 4px 0 0 #d97706;
+    }
+    @keyframes listRowGlow {
+      0%, 100% { background-color: #fef3c7; }
+      50% { background-color: #fde68a; }
+    }
+    .list-locate-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: #f59e0b;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 800;
+      vertical-align: middle;
+      box-shadow: 0 1px 4px rgba(180, 83, 9, 0.35);
+    }
+    .data-table th.col-actions,
+    .data-table td.col-actions {
+      position: sticky;
+      right: 0;
+      z-index: 3;
+      box-shadow: -6px 0 12px -6px rgba(15, 23, 42, 0.14);
+      border-left: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+    .data-table th.col-actions {
+      top: 0;
+      z-index: 8;
+      cursor: default;
+    }
+    .tag-swatch-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .tape-mini {
+      width: 14px;
+      height: 6px;
+      border-radius: 2px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      display: inline-block;
+    }
+    .tone-mini {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+      border: 1px solid rgba(0, 0, 0, 0.18);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(3px);
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 88vh;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal > form {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-soft);
+      flex-shrink: 0;
+    }
+    .modal-title { font-size: 15px; font-weight: 800; color: #0f172a; }
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-foot {
+      padding: 12px 18px;
+      border-top: 1px solid #f1f5f9;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .form-field { display: flex; flex-direction: column; gap: 4px; }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+    }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      background: #fff;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+    .form-textarea { min-height: 66px; resize: vertical; }
+
+    .color-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .swatch-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.14);
+    }
+    .swatch-btn.active {
+      border-color: #0f172a;
+      transform: scale(1.1);
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      pointer-events: none;
+    }
+    .toast {
+      background: #0f172a;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 99px;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Print Area (Physical Zebrafish Tank Label Cards!) */
+    #print-area { display: none; }
+    @media print {
+      body { background: #fff !important; }
+      .app-shell, .modal-backdrop, .toast-wrap { display: none !important; }
+      #print-area {
+        display: block !important;
+        padding: 8mm;
+      }
+      .print-header {
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1.5px solid #0f172a;
+        padding-bottom: 4mm;
+        margin-bottom: 6mm;
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .print-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 5mm;
+      }
+      .print-card {
+        border: 1.5px solid #000;
+        padding: 0;
+        break-inside: avoid;
+        font-size: 8.5pt;
+        background: #fff;
+      }
+      .print-card table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .print-card td {
+        border: 1px solid #000;
+        padding: 2.5px 5px;
+        vertical-align: middle;
+      }
+      .print-card .pc-k {
+        width: 34%;
+        font-weight: 700;
+        background: #f1f5f9;
+        font-size: 7.5pt;
+      }
+      .print-card .pc-v {
+        font-weight: 600;
+      }
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1180px) {
+      .rack-stage-layout { flex-direction: column; }
+      .inspector { width: 100%; position: static; max-height: none; }
+    }
+    @media (max-width: 840px) {
+      .sidebar { position: fixed; left: 0; top: 58px; bottom: 0; z-index: 35; box-shadow: var(--shadow-md); }
+      .brand-sub, .save-pill { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <button class="btn btn-icon" id="btn-toggle-sidebar" title="收合 / 展開側欄">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+            <path d="M18 12v.5"/>
+            <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+            <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">虛擬魚房 <span class="brand-sub">FishRoom</span></div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" class="search-input" type="text" placeholder="搜尋品系、基因型、負責人、位置 (如 A3-09)…" autocomplete="off" />
+        <div class="search-kbd">
+          <button id="btn-clear-search" class="search-clear" style="display:none" title="清除搜尋">×</button>
+          <span class="kbd-chip">/</span>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="檢視切換">
+        <button class="view-tab active" data-view="room">魚房總覽</button>
+        <button class="view-tab" data-view="rack">魚架視圖</button>
+        <button class="view-tab" data-view="list">魚缸清單</button>
+      </nav>
+
+      <div class="top-actions">
+        <span class="save-pill" id="save-pill" title="資料已儲存在本機瀏覽器 localStorage"><span class="save-dot"></span>本機已存</span>
+        <button class="btn btn-icon" id="btn-undo" title="復原上一步 (Ctrl+Z)" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button class="btn" id="btn-print" title="列印魚缸標籤卡">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+          <span>標籤列印</span>
+        </button>
+        <button class="btn" id="btn-backup" title="匯出備份或匯入資料">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>備份 / 匯入</span>
+        </button>
+        <button class="btn btn-primary" id="btn-add-rack">+ 新增魚架</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Collapsible Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <div class="side-section">
+          <div class="side-title">魚房概況</div>
+          <div class="stat-grid" id="stat-grid"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>魚架目錄</span>
+            <button class="btn btn-sm" id="btn-go-room" style="height:22px;padding:0 7px;font-size:11px">全覽</button>
+          </div>
+          <div class="rack-nav-list" id="rack-nav-list"></div>
+        </div>
+
+        <div class="side-section">
+          <div class="side-title">
+            <span>快速篩選</span>
+            <button id="btn-reset-filters" style="font-size:11px;color:var(--primary);font-weight:600;display:none">清除</button>
+          </div>
+
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;margin-bottom:5px">缸體狀態</div>
+          <div class="filter-chips" id="filter-status"></div>
+
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;margin:10px 0 5px">性別 / 階段</div>
+          <div class="filter-chips" id="filter-sex"></div>
+
+          <div style="font-size:11px;color:var(--text-muted);font-weight:600;margin:10px 0 2px">負責人</div>
+          <select id="filter-owner" class="filter-select"></select>
+        </div>
+
+        <div class="side-section" style="border-bottom:none;margin-top:auto">
+          <div style="font-size:11px;color:var(--text-muted);line-height:1.6">
+            <div><strong style="color:#334155">操作提示：</strong></div>
+            <div>• 點擊魚缸檢視編輯，點擊空位直接放缸</div>
+            <div>• 拖曳魚缸或點「移動位置」快速換位</div>
+            <div>• 按 <span class="kbd-chip">/</span> 搜尋，<span class="kbd-chip">Esc</span> 取消</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <main class="main" id="main-stage"></main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal" id="modal-box" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input type="file" id="json-file-input" accept=".json,application/json" style="display:none" />
+
+  <!-- Toast -->
+  <div class="toast-wrap"><div class="toast" id="toast"></div></div>
+
+  <!-- Print Area -->
+  <div id="print-area"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const STORAGE_KEY = "fishroom_v2_data";
+    const AGE_WARN_MONTHS = 12;
+
+    const SEX_OPTIONS = [
+      { id: "mixed", label: "混養", short: "混" },
+      { id: "female", label: "♀ 雌魚", short: "♀" },
+      { id: "male", label: "♂ 雄魚", short: "♂" },
+      { id: "fry", label: "幼魚", short: "幼" }
+    ];
+
+    const SIZE_OPTIONS = [
+      { id: "1.5L", span: 1, label: "1.5L 小缸 (佔 1 格)", short: "1.5L" },
+      { id: "3L", span: 1, label: "3L 中缸 (佔 1 格)", short: "3L" },
+      { id: "10L", span: 2, label: "10L 大缸 (佔 2 格)", short: "10L" }
+    ];
+
+    const SOURCE_PRESETS = ["自行繁殖", "中研院", "國衛院"];
+
+    const STATUS_OPTIONS = [
+      { id: "active", label: "飼養中 (藍缸)" },
+      { id: "clear", label: "透明空缸 (待用)" },
+      { id: "watch", label: "觀察 / 隔離" }
+    ];
+
+    function getSizeOption(sizeId) {
+      return SIZE_OPTIONS.find(o => o.id === sizeId) || SIZE_OPTIONS[0];
+    }
+
+    function getTankSize(tk) {
+      if (tk && tk.size && SIZE_OPTIONS.some(o => o.id === tk.size)) return tk.size;
+      return tk && tk.span >= 2 ? "10L" : "1.5L";
+    }
+
+    function normalizeData(raw) {
+      const racks = Array.isArray(raw.racks) ? raw.racks : [];
+      const tanks = Array.isArray(raw.tanks) ? raw.tanks.map(t => {
+        const size = getTankSize(t);
+        const span = getSizeOption(size).span;
+        const source = t.source !== undefined ? String(t.source || "") : String(t.generation || "");
+        return { ...t, size, span, source, tone: "blue", tape: "none", dot: "none" };
+      }) : [];
+      return { version: 2, racks, tanks };
+    }
+
+    function uid(prefix = "t") {
+      return prefix + "_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    // Build Default Data faithfully modeled on the 3 actual fish room photos!
+    function createDefaultData() {
+      const racks = [
+        {
+          id: "rack_a",
+          code: "A",
+          name: "A 架",
+          location: "魚房後右側主牆（照片 1）",
+          tiers: 4,
+          slotsPerTier: 12,
+          controlSide: "right",
+          temp: 28.0,
+          conductivity: 520,
+          ph: 7.2,
+          pumpOn: true,
+          uvOn: true,
+          lastCheck: "2026-12-14",
+          note: "4 層 12 閥位系統架，上層育苗小缸、中下層成魚與分性別保種缸。"
+        },
+        {
+          id: "rack_b",
+          code: "B",
+          name: "B 架",
+          location: "魚房後左側主牆（照片 2 / 3）",
+          tiers: 4,
+          slotsPerTier: 12,
+          controlSide: "left",
+          temp: 28.1,
+          conductivity: 510,
+          ph: 7.1,
+          pumpOn: true,
+          uvOn: true,
+          lastCheck: "2026-12-14",
+          note: "B1 預留空層，B2–B4 飼養實驗品系與轉殖株，底部配置雙濾心與循環底槽。"
+        },
+        {
+          id: "rack_c",
+          code: "C",
+          name: "C 架",
+          location: "魚房左側前景（照片 3）",
+          tiers: 4,
+          slotsPerTier: 12,
+          controlSide: "left",
+          temp: 27.9,
+          conductivity: 500,
+          ph: 7.2,
+          pumpOn: true,
+          uvOn: true,
+          lastCheck: "2026-12-13",
+          note: "側邊預備與配魚系統架，配置獨立循環幫浦與紫外線殺菌燈。"
+        }
+      ];
+
+      const mk = (rackId, tier, startSlot, size, opts = {}) => {
+        const sizeOpt = getSizeOption(size);
+        return {
+          id: uid("tk"),
+          rackId,
+          tier,
+          startSlot,
+          size: sizeOpt.id,
+          span: sizeOpt.span,
+          status: opts.status || "active", // active | clear | watch
+          tone: "blue",
+          lid: Boolean(opts.lid),
+          iacuc: opts.iacuc || "",
+          species: opts.species || "Zebra fish",
+          strain: opts.strain || "",
+          dob: opts.dob || "",
+          count: opts.count ?? (opts.status === "clear" ? 0 : 12),
+          sex: opts.sex || "mixed",        // mixed | female | male | fry
+          source: opts.source || "",
+          owner: opts.owner || "",
+          tape: "none",
+          dot: "none",
+          note: opts.note || ""
+        };
+      };
+
+      const tanks = [
+        // ===== A 架 (對應 Photo 1 實際配置) =====
+        // A1: 1-5 透明空缸(1.5L), 6-10 幼魚/編號缸 (13, 8, 7, 5, 3), 11 空位, 12 透明空缸
+        mk("rack_a", 1, 1, "1.5L", { status: "clear", note: "備用清洗空缸" }),
+        mk("rack_a", 1, 2, "1.5L", { status: "clear" }),
+        mk("rack_a", 1, 3, "1.5L", { status: "clear" }),
+        mk("rack_a", 1, 4, "1.5L", { status: "clear" }),
+        mk("rack_a", 1, 5, "1.5L", { status: "clear" }),
+        mk("rack_a", 1, 6, "1.5L", { strain: "WT (AB) #13", dob: "2026-11-20", count: 25, sex: "fry", source: "自行繁殖", owner: "林明翰", note: "育苗編號 13，準備餵豐年蝦" }),
+        mk("rack_a", 1, 7, "1.5L", { strain: "WT (AB) #8", dob: "2026-11-22", count: 20, sex: "fry", source: "自行繁殖", owner: "林明翰", note: "育苗編號 8" }),
+        mk("rack_a", 1, 8, "1.5L", { strain: "Tg(fli1:EGFP) #7", dob: "2026-11-25", count: 18, sex: "fry", source: "自行繁殖", owner: "陳怡君", note: "育苗編號 7，螢光已篩選" }),
+        mk("rack_a", 1, 9, "1.5L", { strain: "casper #5", dob: "2026-11-26", count: 15, sex: "fry", source: "自行繁殖", owner: "陳怡君", note: "育苗編號 5" }),
+        mk("rack_a", 1, 10, "1.5L", { strain: "WT (TU) #3", dob: "2026-11-28", count: 22, sex: "fry", source: "自行繁殖", owner: "王建宏", note: "育苗編號 3" }),
+        mk("rack_a", 1, 12, "1.5L", { status: "clear" }),
+
+        // A2: 1 透明, 2-3 藍缸, 4 透明, 5-7 藍缸, 8 透明, 9-12 藍缸 (1.5L / 3L 皆佔 1 格)
+        mk("rack_a", 2, 1, "1.5L", { status: "clear" }),
+        mk("rack_a", 2, 2, "3L", { iacuc: "2026-0209", strain: "WT (AB) × TU", dob: "2026-03-10", count: 10, sex: "mixed", source: "自行繁殖", owner: "王建宏", note: "對照組" }),
+        mk("rack_a", 2, 3, "3L", { iacuc: "2026-0318", strain: "Tg(kdrl:mCherry)", dob: "2026-04-02", count: 12, sex: "mixed", source: "中研院", owner: "陳怡君", note: "血管紅螢光" }),
+        mk("rack_a", 2, 4, "1.5L", { status: "clear" }),
+        mk("rack_a", 2, 5, "3L", { iacuc: "2026-0405", strain: "WT (AB)", dob: "2026-04-13", count: 14, sex: "mixed", source: "自行繁殖", owner: "林明翰" }),
+        mk("rack_a", 2, 6, "3L", { iacuc: "2026-0512", strain: "Tg(myl7:GFP)", dob: "2026-05-18", count: 11, sex: "mixed", source: "中研院", owner: "林明翰", note: "心肌綠螢光" }),
+        mk("rack_a", 2, 7, "3L", { iacuc: "2026-0520", strain: "p53-/-", dob: "2026-05-24", count: 9, sex: "mixed", source: "國衛院", owner: "張家瑋" }),
+        mk("rack_a", 2, 8, "1.5L", { status: "clear" }),
+        mk("rack_a", 2, 9, "3L", { iacuc: "2026-0608", strain: "Tg(mpeg1:GFP)", dob: "2026-06-15", count: 10, sex: "mixed", source: "國衛院", owner: "陳怡君", note: "巨噬細胞標記" }),
+        mk("rack_a", 2, 10, "3L", { iacuc: "2026-0701", strain: "Tg(mpx:GFP)", dob: "2026-07-08", count: 13, sex: "mixed", source: "中研院", owner: "陳怡君" }),
+        mk("rack_a", 2, 11, "3L", { iacuc: "2026-0719", strain: "WT (AB) P2", dob: "2026-07-23", count: 12, sex: "mixed", source: "自行繁殖", owner: "林明翰" }),
+        mk("rack_a", 2, 12, "3L", { iacuc: "2026-0805", strain: "Tg(sox10:RFP)", dob: "2026-08-10", count: 8, sex: "mixed", source: "中研院", owner: "張家瑋" }),
+
+        // A3: 6 座 10L 大缸 (各佔 2 格)，第 5、6 缸為 ♀ / ♂ 分性別缸
+        mk("rack_a", 3, 1, "10L", { status: "clear", note: "10L 備用空缸" }),
+        mk("rack_a", 3, 3, "10L", { iacuc: "2025-1102", strain: "WT (AB)", dob: "2025-11-12", count: 24, sex: "mixed", source: "中研院", owner: "林明翰", note: "主力野生種魚，即將滿 13 個月建議保種" }),
+        mk("rack_a", 3, 5, "10L", { iacuc: "2026-0115", strain: "Tg(fli1:EGFP)", dob: "2026-01-22", count: 20, sex: "mixed", source: "中研院", owner: "陳怡君", note: "穩定純合株" }),
+        mk("rack_a", 3, 7, "10L", { iacuc: "2026-0301", strain: "WT (AB)", dob: "2026-03-13", count: 22, sex: "mixed", source: "自行繁殖", owner: "王建宏", note: "實驗常用配種群" }),
+        mk("rack_a", 3, 9, "10L", { iacuc: "2026-0425", strain: "WT (AB) 雌魚群", dob: "2026-04-28", count: 18, sex: "female", source: "自行繁殖", owner: "林明翰", note: "♀ 單性別分缸，每週四配魚用" }),
+        mk("rack_a", 3, 11, "10L", { iacuc: "2026-0425", strain: "WT (AB) 雄魚群", dob: "2026-04-28", count: 16, sex: "male", source: "自行繁殖", owner: "林明翰", note: "♂ 單性別分缸，配對 A3-09" }),
+
+        // A4: 1-2 透明10L, 3-7 五個加蓋3L缸, 8-9 透明10L, 11-12 加蓋10L大缸 (10空位)
+        mk("rack_a", 4, 1, "10L", { status: "clear" }),
+        mk("rack_a", 4, 3, "3L", { lid: true, iacuc: "2026-0612", strain: "casper B2", dob: "2026-06-18", count: 9, sex: "mixed", source: "國衛院", owner: "張家瑋" }),
+        mk("rack_a", 4, 4, "3L", { lid: true, iacuc: "2026-0614", strain: "WT (TU)", dob: "2026-06-20", count: 11, sex: "mixed", source: "中研院", owner: "王建宏" }),
+        mk("rack_a", 4, 5, "3L", { lid: true, iacuc: "2026-0625", strain: "Tg(ins:GFP)", dob: "2026-07-02", count: 8, sex: "mixed", source: "國衛院", owner: "陳怡君", note: "胰島 β 細胞" }),
+        mk("rack_a", 4, 6, "3L", { lid: true, iacuc: "2026-0710", strain: "Tg(fabp10a:dsRed)", dob: "2026-07-15", count: 10, sex: "mixed", source: "中研院", owner: "陳怡君", note: "肝臟紅螢光" }),
+        mk("rack_a", 4, 7, "3L", { lid: true, iacuc: "2026-0728", strain: "WT (AB) B2", dob: "2026-08-03", count: 12, sex: "mixed", source: "自行繁殖", owner: "林明翰" }),
+        mk("rack_a", 4, 8, "10L", { status: "clear" }),
+        mk("rack_a", 4, 11, "10L", { lid: true, iacuc: "2026-0215", strain: "WT (AB) 大群種魚", dob: "2026-02-20", count: 35, sex: "mixed", source: "自行繁殖", owner: "林明翰", note: "10L 加蓋大缸，備用野生群" }),
+
+        // ===== B 架 (對應 Photo 2 & 3 實際配置) =====
+        // B1: 空層 (12 空位，方便直接點擊體驗新增)
+        // B2: 1 透明, 2-6 五個藍小缸, 7-8 空位, 9-12 四個藍缸
+        mk("rack_b", 2, 1, "1.5L", { status: "clear" }),
+        mk("rack_b", 2, 2, "1.5L", { iacuc: "2026-0819", strain: "Tg(huc:EGFP)", dob: "2026-08-22", count: 10, sex: "mixed", source: "中研院", owner: "張家瑋" }),
+        mk("rack_b", 2, 3, "1.5L", { iacuc: "2026-0819", strain: "TTR KO #1", dob: "2026-08-24", count: 8, sex: "mixed", source: "自行繁殖", owner: "張家瑋", note: "已基因型鑑定" }),
+        mk("rack_b", 2, 4, "1.5L", { iacuc: "2026-0819", strain: "TTR KO #2", dob: "2026-08-24", count: 9, sex: "mixed", source: "自行繁殖", owner: "張家瑋", note: "雜合株" }),
+        mk("rack_b", 2, 5, "1.5L", { iacuc: "2026-0820", strain: "TTR WT 對照", dob: "2026-08-24", count: 11, sex: "mixed", source: "自行繁殖", owner: "張家瑋", note: "同胎野生對照" }),
+        mk("rack_b", 2, 6, "1.5L", { iacuc: "2026-0901", strain: "Tg(gata1:dsRed)", dob: "2026-09-05", count: 12, sex: "mixed", source: "國衛院", owner: "陳怡君" }),
+        mk("rack_b", 2, 9, "3L", { iacuc: "2026-0912", strain: "Tg(fli1:EGFP; gata1:dsRed)", dob: "2026-09-16", count: 10, sex: "mixed", source: "自行繁殖", owner: "陳怡君" }),
+        mk("rack_b", 2, 10, "3L", { iacuc: "2026-0915", strain: "casper × AB", dob: "2026-09-20", count: 14, sex: "mixed", source: "自行繁殖", owner: "王建宏" }),
+        mk("rack_b", 2, 11, "3L", { iacuc: "2026-0928", strain: "CRISPR F0 #A", dob: "2026-10-02", count: 9, sex: "mixed", source: "自行繁殖", owner: "林明翰", note: "待篩選生殖系傳遞" }),
+        mk("rack_b", 2, 12, "3L", { iacuc: "2026-0928", strain: "CRISPR F0 #B", dob: "2026-10-02", count: 7, sex: "mixed", source: "自行繁殖", owner: "林明翰", note: "篩選中" }),
+
+        // B3: 1-2, 3-4, 5-6, 7-8 四座 10L 大缸, 9 空位, 10-12 三座 3L 藍缸
+        mk("rack_b", 3, 1, "10L", { iacuc: "2026-0210", strain: "Tg(fli1:EGFP)", dob: "2026-02-15", count: 20, sex: "mixed", source: "中研院", owner: "陳怡君" }),
+        mk("rack_b", 3, 3, "10L", { iacuc: "2026-0305", strain: "Tg(kdrl:GFP)", dob: "2026-03-11", count: 18, sex: "mixed", source: "中研院", owner: "陳怡君" }),
+        mk("rack_b", 3, 5, "10L", { iacuc: "2026-0418", strain: "WT (AB) 實驗群", dob: "2026-04-22", count: 22, sex: "mixed", source: "自行繁殖", owner: "王建宏" }),
+        mk("rack_b", 3, 7, "10L", { iacuc: "2026-0509", strain: "Tg(mpeg1:mCherry)", dob: "2026-05-14", count: 16, sex: "mixed", source: "國衛院", owner: "張家瑋", note: "網隔保育缸" }),
+        mk("rack_b", 3, 10, "3L", { iacuc: "2026-0812", strain: "albino B3", dob: "2026-08-18", count: 10, sex: "mixed", source: "國衛院", owner: "王建宏" }),
+        mk("rack_b", 3, 11, "3L", { iacuc: "2026-0812", strain: "casper B3", dob: "2026-08-18", count: 9, sex: "mixed", source: "國衛院", owner: "王建宏" }),
+        mk("rack_b", 3, 12, "3L", { iacuc: "2026-0814", strain: "nacre", dob: "2026-08-20", count: 8, sex: "mixed", source: "中研院", owner: "王建宏" }),
+
+        // B4: 1-2 透明10L空缸, 3-12 五座加蓋 10L 大缸
+        mk("rack_b", 4, 1, "10L", { status: "clear", note: "清洗完成待放魚" }),
+        mk("rack_b", 4, 3, "10L", { lid: true, iacuc: "2025-1018", strain: "WT (TL) 保種群", dob: "2025-10-25", count: 19, sex: "mixed", source: "中研院", owner: "林明翰", note: "超過 13 個月，近期安排繁殖更新" }),
+        mk("rack_b", 4, 5, "10L", { lid: true, iacuc: "2026-0120", strain: "Tg(myl7:EGFP)", dob: "2026-01-28", count: 18, sex: "mixed", source: "國衛院", owner: "陳怡君" }),
+        mk("rack_b", 4, 7, "10L", { lid: true, iacuc: "2026-0322", strain: "WT (AB) 備用群", dob: "2026-03-30", count: 25, sex: "mixed", source: "自行繁殖", owner: "林明翰" }),
+        mk("rack_b", 4, 9, "10L", { lid: true, iacuc: "2026-0515", strain: "casper 種魚群", dob: "2026-05-20", count: 20, sex: "mixed", source: "國衛院", owner: "張家瑋" }),
+        mk("rack_b", 4, 11, "10L", { lid: true, iacuc: "2026-0602", strain: "Tg(cmlc2:GFP)", dob: "2026-06-10", count: 17, sex: "mixed", source: "中研院", owner: "陳怡君" }),
+
+        // ===== C 架 (對應 Photo 3 左側前景架，保留充裕空位) =====
+        mk("rack_c", 2, 1, "3L", { status: "watch", iacuc: "2026-1129", strain: "外來引進株 (檢疫)", dob: "2026-06-01", count: 6, sex: "mixed", source: "台大醫學院", owner: "張家瑋", note: "檢疫觀察 14 天，預計 12/20 解除" }),
+        mk("rack_c", 3, 1, "10L", { lid: true, iacuc: "2026-0704", strain: "WT (AB) 教學用", dob: "2026-07-10", count: 20, sex: "mixed", source: "自行繁殖", owner: "王建宏" }),
+        mk("rack_c", 3, 3, "10L", { lid: true, iacuc: "2026-0704", strain: "Tg(fli1:EGFP) 備份", dob: "2026-07-10", count: 16, sex: "mixed", source: "中研院", owner: "陳怡君" }),
+        mk("rack_c", 4, 1, "10L", { status: "clear", note: "配魚備用空缸" }),
+        mk("rack_c", 4, 3, "10L", { status: "clear", note: "配魚備用空缸" })
+      ];
+
+      return { version: 2, racks, tanks };
+    }
+
+    // Application State
+    let data = loadData();
+    let historyStack = [];
+    let ui = {
+      view: "room", // room | rack | list
+      activeRackId: data.racks[0]?.id || null,
+      selectedTankId: null,
+      sidebarCollapsed: false,
+      labelMode: "standard", // standard | strain | owner | age
+      search: "",
+      filterStatus: "all", // all | active | clear | watch | old
+      filterSex: "all",    // all | mixed | female | male | fry
+      filterOwner: "all",
+      moveTankId: null,
+      locateTankId: null,
+      locateListTankId: null,
+      multiSelectMode: false,
+      selectedTankIds: new Set(),
+      dragTankId: null,
+      sortKey: "pos",
+      sortDir: "asc"
+    };
+    let locateTimer = null;
+    let locateListTimer = null;
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.racks) && Array.isArray(parsed.tanks)) {
+            return normalizeData(parsed);
+          }
+        }
+      } catch (e) {
+        console.warn("Failed to parse saved fishroom data:", e);
+      }
+      return createDefaultData();
+    }
+
+    function persist(pushUndo = true) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {
+        showToast("無法寫入本機儲存空間");
+      }
+      const undoBtn = document.getElementById("btn-undo");
+      if (undoBtn) undoBtn.disabled = historyStack.length === 0;
+    }
+
+    function commitChange(fn, toastMsg) {
+      historyStack.push(JSON.stringify(data));
+      if (historyStack.length > 30) historyStack.shift();
+      fn();
+      persist();
+      render();
+      if (toastMsg) showToast(toastMsg);
+    }
+
+    function undo() {
+      if (!historyStack.length) return;
+      data = JSON.parse(historyStack.pop());
+      if (!data.racks.some(r => r.id === ui.activeRackId)) {
+        ui.activeRackId = data.racks[0]?.id || null;
+      }
+      if (!data.tanks.some(t => t.id === ui.selectedTankId)) {
+        ui.selectedTankId = null;
+      }
+      for (const id of [...ui.selectedTankIds]) {
+        if (!data.tanks.some(t => t.id === id)) ui.selectedTankIds.delete(id);
+      }
+      ui.moveTankId = null;
+      persist();
+      render();
+      showToast("已復原上一步操作");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+
+    // Helpers
+    function getRack(id) {
+      return data.racks.find(r => r.id === id);
+    }
+    function getTank(id) {
+      return data.tanks.find(t => t.id === id);
+    }
+    function getTargetTankIds() {
+      if (ui.selectedTankIds.size > 0) {
+        return [...ui.selectedTankIds].filter(id => getTank(id));
+      }
+      return ui.selectedTankId && getTank(ui.selectedTankId) ? [ui.selectedTankId] : [];
+    }
+    function emptyTankToClear(tk) {
+      tk.status = "clear";
+      tk.strain = "";
+      tk.dob = "";
+      tk.count = 0;
+      tk.iacuc = "";
+      tk.source = "";
+      tk.owner = "";
+      tk.tape = "none";
+      tk.dot = "none";
+      tk.note = "已清空待用";
+    }
+    function clearMultiSelect() {
+      ui.multiSelectMode = false;
+      ui.selectedTankIds.clear();
+    }
+    function tankPositionCode(tank) {
+      const rack = getRack(tank.rackId);
+      const code = rack ? rack.code : "?";
+      const s = String(tank.startSlot).padStart(2, "0");
+      if (tank.span > 1) {
+        const e = String(tank.startSlot + tank.span - 1).padStart(2, "0");
+        return `${code}${tank.tier}-${s}~${e}`;
+      }
+      return `${code}${tank.tier}-${s}`;
+    }
+
+    function calcAge(dobStr) {
+      if (!dobStr) return null;
+      const d = new Date(dobStr + "T00:00:00");
+      if (isNaN(d.getTime())) return null;
+      const now = new Date();
+      const diffDays = Math.floor((now - d) / 86400000);
+      if (diffDays < 0) return { days: 0, months: 0, text: "未來日期", isOld: false };
+      const months = diffDays / 30.4375;
+      let text;
+      if (diffDays < 30) text = `${diffDays}d`;
+      else if (diffDays < 90) text = `${Math.floor(diffDays / 7)}w`;
+      else text = `${months.toFixed(1)}m`;
+      return { days: diffDays, months, text, isOld: months >= AGE_WARN_MONTHS };
+    }
+
+    function isTankOld(tank) {
+      if (tank.status === "clear") return false;
+      const age = calcAge(tank.dob);
+      return Boolean(age && age.isOld);
+    }
+
+    function hashColor(str) {
+      const palette = [
+        { bg: "#dbeafe", border: "#3b82f6", text: "#1e40af" },
+        { bg: "#dcfce7", border: "#22c55e", text: "#166534" },
+        { bg: "#fef3c7", border: "#f59e0b", text: "#92400e" },
+        { bg: "#fae8ff", border: "#d946ef", text: "#86198f" },
+        { bg: "#cffafe", border: "#06b6d4", text: "#155e75" },
+        { bg: "#ffe4e6", border: "#f43f5e", text: "#9f1239" },
+        { bg: "#e0e7ff", border: "#6366f1", text: "#3730a3" }
+      ];
+      let h = 0;
+      const s = str || "";
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return palette[h % palette.length];
+    }
+
+    // Slot Collision Check
+    function canPlaceTank(rackId, tier, startSlot, span, ignoreTankId = null) {
+      const rack = getRack(rackId);
+      if (!rack) return false;
+      if (tier < 1 || tier > rack.tiers) return false;
+      if (startSlot < 1 || startSlot + span - 1 > rack.slotsPerTier) return false;
+      const endSlot = startSlot + span - 1;
+      for (const t of data.tanks) {
+        if (t.id === ignoreTankId) continue;
+        if (t.rackId !== rackId || t.tier !== tier) continue;
+        const tEnd = t.startSlot + t.span - 1;
+        if (!(endSlot < t.startSlot || startSlot > tEnd)) return false;
+      }
+      return true;
+    }
+
+    function findFirstAvailableSlot(rackId, span = 1, preferredTier = null) {
+      const rack = getRack(rackId);
+      if (!rack) return null;
+      const tiers = [];
+      if (preferredTier) tiers.push(preferredTier);
+      for (let t = 1; t <= rack.tiers; t++) if (t !== preferredTier) tiers.push(t);
+      for (const tier of tiers) {
+        for (let s = 1; s <= rack.slotsPerTier - span + 1; s++) {
+          if (canPlaceTank(rackId, tier, s, span)) return { rackId, tier, startSlot: s };
+        }
+      }
+      return null;
+    }
+
+    // Search & Filter matching
+    function hasActiveFilters() {
+      return (
+        ui.search.trim() !== "" ||
+        ui.filterStatus !== "all" ||
+        ui.filterSex !== "all" ||
+        ui.filterOwner !== "all"
+      );
+    }
+
+    function matchesFilters(tank) {
+      if (ui.filterStatus === "active" && tank.status !== "active") return false;
+      if (ui.filterStatus === "clear" && tank.status !== "clear") return false;
+      if (ui.filterStatus === "watch" && tank.status !== "watch") return false;
+      if (ui.filterStatus === "old" && !isTankOld(tank)) return false;
+
+      if (ui.filterSex !== "all") {
+        if (tank.status === "clear" || tank.sex !== ui.filterSex) return false;
+      }
+      if (ui.filterOwner !== "all" && tank.owner !== ui.filterOwner) return false;
+
+      const q = ui.search.trim().toLowerCase();
+      if (q) {
+        const rack = getRack(tank.rackId);
+        const hay = [
+          tankPositionCode(tank),
+          rack ? rack.name : "",
+          tank.strain,
+          tank.species,
+          tank.iacuc,
+          tank.dob,
+          tank.owner,
+          tank.source,
+          getTankSize(tank),
+          tank.note,
+          tank.sex === "female" ? "♀ 雌 母" : tank.sex === "male" ? "♂ 雄 公" : tank.sex === "fry" ? "幼魚 育苗" : "混養",
+          tank.status === "clear" ? "空缸 透明" : tank.status === "watch" ? "隔離 觀察" : "飼養中"
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function getRackStats(rack) {
+      const totalSlots = rack.tiers * rack.slotsPerTier;
+      const rackTanks = data.tanks.filter(t => t.rackId === rack.id);
+      let activeTanks = 0, clearTanks = 0, watchTanks = 0, oldTanks = 0;
+      let usedActiveSlots = 0, usedClearSlots = 0, fishCount = 0;
+      for (const t of rackTanks) {
+        if (t.status === "clear") {
+          clearTanks++;
+          usedClearSlots += t.span;
+        } else {
+          if (t.status === "watch") watchTanks++;
+          else activeTanks++;
+          usedActiveSlots += t.span;
+          fishCount += Number(t.count) || 0;
+          if (isTankOld(t)) oldTanks++;
+        }
+      }
+      const emptySlots = Math.max(0, totalSlots - usedActiveSlots - usedClearSlots);
+      return {
+        totalSlots,
+        totalTanks: rackTanks.length,
+        activeTanks: activeTanks + watchTanks,
+        clearTanks,
+        watchTanks,
+        oldTanks,
+        usedActiveSlots,
+        usedClearSlots,
+        emptySlots,
+        fishCount
+      };
+    }
+
+    function getGlobalStats() {
+      let totalSlots = 0, activeTanks = 0, clearTanks = 0, watchTanks = 0, oldTanks = 0, emptySlots = 0, fishCount = 0;
+      for (const r of data.racks) {
+        const st = getRackStats(r);
+        totalSlots += st.totalSlots;
+        activeTanks += st.activeTanks;
+        clearTanks += st.clearTanks;
+        watchTanks += st.watchTanks;
+        oldTanks += st.oldTanks;
+        emptySlots += st.emptySlots;
+        fishCount += st.fishCount;
+      }
+      return { rackCount: data.racks.length, totalSlots, activeTanks, clearTanks, watchTanks, oldTanks, emptySlots, fishCount };
+    }
+
+    // ==================== RENDERING ====================
+    function render() {
+      renderTopbar();
+      renderSidebar();
+      renderMain();
+    }
+
+    function renderTopbar() {
+      document.querySelectorAll(".view-tab").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === ui.view);
+      });
+      const clearBtn = document.getElementById("btn-clear-search");
+      clearBtn.style.display = ui.search ? "grid" : "none";
+      document.getElementById("btn-undo").disabled = historyStack.length === 0;
+      document.getElementById("sidebar").classList.toggle("collapsed", ui.sidebarCollapsed);
+    }
+
+    function renderSidebar() {
+      if (ui.view === "rack" && !ui.moveTankId && (ui.multiSelectMode || ui.selectedTankIds.size > 0)) {
+        return `
+          <div class="alert-strip move-banner">
+            <div class="alert-items">
+              <span class="alert-pill info">批次多選模式 · 已選取 <strong>${ui.selectedTankIds.size}</strong> 個魚缸（點魚缸可增減，或按住 Ctrl 點選）</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-sm" id="btn-select-all-rack">全選本架</button>
+              <button class="btn btn-sm" id="btn-exit-multi">取消多選 (Esc)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const gs = getGlobalStats();
+      document.getElementById("stat-grid").innerHTML = `
+        <div class="stat-card">
+          <div class="stat-num" style="color:#0284c7">${gs.activeTanks}</div>
+          <div class="stat-label">飼養中魚缸</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num">${gs.fishCount}</div>
+          <div class="stat-label">總魚隻數</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#64748b">${gs.clearTanks}</div>
+          <div class="stat-label">透明空缸</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" style="color:#059669">${gs.emptySlots}</div>
+          <div class="stat-label">可用空閥位</div>
+        </div>
+      `;
+
+      const filtering = hasActiveFilters();
+      document.getElementById("rack-nav-list").innerHTML = data.racks.map(r => {
+        const st = getRackStats(r);
+        const hits = filtering ? data.tanks.filter(t => t.rackId === r.id && matchesFilters(t)).length : 0;
+        const pctActive = (st.usedActiveSlots / st.totalSlots) * 100;
+        const pctClear = (st.usedClearSlots / st.totalSlots) * 100;
+        const isActive = ui.view === "rack" && ui.activeRackId === r.id;
+        return `
+          <button class="rack-nav-item ${isActive ? "active" : ""}" data-select-rack="${r.id}">
+            <div class="rack-nav-top">
+              <span class="rack-nav-name">
+                <span>${escapeHtml(r.name)}</span>
+                ${hits > 0 ? `<span class="param-pill hit">命中 ${hits}</span>` : ""}
+              </span>
+              <span class="rack-temp-badge">${Number(r.temp).toFixed(1)}°C</span>
+            </div>
+            <div class="rack-nav-meta">
+              <span>${st.activeTanks} 養殖 · ${st.clearTanks} 空缸</span>
+              <span>空位 ${st.emptySlots}</span>
+            </div>
+            <div class="mini-bar">
+              <div class="mini-bar-active" style="width:${pctActive}%"></div>
+              <div class="mini-bar-clear" style="width:${pctClear}%"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      // Filters
+      document.getElementById("btn-reset-filters").style.display = hasActiveFilters() ? "inline" : "none";
+
+      const statusDefs = [
+        { id: "all", label: "全部" },
+        { id: "active", label: "飼養中" },
+        { id: "clear", label: "透明空缸" },
+        { id: "watch", label: "觀察隔離" },
+        { id: "old", label: `超齡 ≥${AGE_WARN_MONTHS}m` }
+      ];
+      document.getElementById("filter-status").innerHTML = statusDefs.map(s =>
+        `<button class="chip ${ui.filterStatus === s.id ? "active" : ""}" data-filter-status="${s.id}">${s.label}</button>`
+      ).join("");
+
+      const sexDefs = [
+        { id: "all", label: "全部" },
+        { id: "female", label: "♀ 雌" },
+        { id: "male", label: "♂ 雄" },
+        { id: "mixed", label: "混養" },
+        { id: "fry", label: "幼魚" }
+      ];
+      document.getElementById("filter-sex").innerHTML = sexDefs.map(s =>
+        `<button class="chip ${ui.filterSex === s.id ? "active" : ""}" data-filter-sex="${s.id}">${s.label}</button>`
+      ).join("");
+
+      const owners = [...new Set(data.tanks.map(t => t.owner).filter(Boolean))].sort();
+      const ownerSel = document.getElementById("filter-owner");
+      ownerSel.innerHTML = `<option value="all">所有負責人 (${owners.length})</option>` +
+        owners.map(o => `<option value="${escapeHtml(o)}" ${ui.filterOwner === o ? "selected" : ""}>${escapeHtml(o)}</option>`).join("");
+    }
+
+    function renderAlertBanner() {
+      if (ui.moveTankId) {
+        const mt = getTank(ui.moveTankId);
+        if (mt) {
+          return `
+            <div class="alert-strip move-banner">
+              <div class="alert-items">
+                <span class="alert-pill info">正在移動魚缸：<strong>${escapeHtml(mt.strain || "透明空缸")}</strong>（${tankPositionCode(mt)}，佔 ${mt.span} 格）</span>
+                <span style="color:#0369a1">點擊任一藍色亮起的空位即可移入，或點擊同規格 (${mt.span} 格) 魚缸互換位置。可切換魚架跨架搬移！</span>
+              </div>
+              <button class="btn btn-sm" id="btn-cancel-move">取消移動 (Esc)</button>
+            </div>
+          `;
+        }
+      }
+
+      if (ui.view === "rack" && !ui.moveTankId && (ui.multiSelectMode || ui.selectedTankIds.size > 0)) {
+        return `
+          <div class="alert-strip move-banner">
+            <div class="alert-items">
+              <span class="alert-pill info">批次多選模式 · 已選取 <strong>${ui.selectedTankIds.size}</strong> 個魚缸（點魚缸可增減，或按住 Ctrl 點選）</span>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-sm" id="btn-select-all-rack">全選本架</button>
+              <button class="btn btn-sm" id="btn-exit-multi">取消多選 (Esc)</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const gs = getGlobalStats();
+      const filtering = hasActiveFilters();
+      const matchedCount = filtering ? data.tanks.filter(matchesFilters).length : 0;
+      const hasWarn = gs.oldTanks > 0 || gs.watchTanks > 0;
+
+      return `
+        <div class="alert-strip ${hasWarn ? "has-warn" : ""}">
+          <div class="alert-items">
+            ${filtering ? `<span class="alert-pill info">篩選命中：<strong>${matchedCount}</strong> 缸（符合項目已發光標示）</span>` : ""}
+            ${gs.oldTanks > 0 ? `<button class="alert-pill warn" data-quick-old="1">⚠ ${gs.oldTanks} 缸超過 ${AGE_WARN_MONTHS} 個月待規劃保種</button>` : ""}
+            ${gs.watchTanks > 0 ? `<button class="alert-pill warn" data-quick-watch="1">● ${gs.watchTanks} 缸檢疫 / 觀察中</button>` : ""}
+            ${!hasWarn && !filtering ? `<span class="alert-pill ok">✓ 所有魚架與循環水系統運作正常（共 ${gs.rackCount} 架 · ${gs.activeTanks} 缸飼養中）</span>` : ""}
+          </div>
+          ${filtering ? `<button class="btn btn-sm" id="btn-clear-all-filters">清除篩選</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderMain() {
+      const stage = document.getElementById("main-stage");
+      const prevTable = ui.view === "list" ? stage.querySelector(".table-card") : null;
+      const prevScrollTop = prevTable ? prevTable.scrollTop : 0;
+      const prevScrollLeft = prevTable ? prevTable.scrollLeft : 0;
+      const banner = renderAlertBanner();
+      if (ui.view === "room") {
+        stage.innerHTML = banner + renderRoomView();
+      } else if (ui.view === "rack") {
+        stage.innerHTML = banner + renderRackView();
+      } else {
+        stage.innerHTML = banner + renderListView();
+        const nextTable = stage.querySelector(".table-card");
+        if (nextTable && (prevScrollTop || prevScrollLeft)) {
+          nextTable.scrollTop = prevScrollTop;
+          nextTable.scrollLeft = prevScrollLeft;
+        }
+      }
+    }
+
+    // 1. Room Overview
+    function renderRoomView() {
+      const filtering = hasActiveFilters();
+      const cards = data.racks.map(rack => {
+        const st = getRackStats(rack);
+        const rackTanks = data.tanks.filter(t => t.rackId === rack.id);
+        const hits = filtering ? rackTanks.filter(matchesFilters).length : 0;
+
+        let tiersHtml = "";
+        for (let tier = 1; tier <= rack.tiers; tier++) {
+          const tierTanks = rackTanks.filter(t => t.tier === tier).sort((a, b) => a.startSlot - b.startSlot);
+          let cells = "";
+          let slot = 1;
+          while (slot <= rack.slotsPerTier) {
+            const tk = tierTanks.find(t => t.startSlot === slot);
+            if (tk) {
+              const hit = filtering && matchesFilters(tk);
+              const dim = filtering && !hit;
+              let cls = tk.status === "clear" ? "clear" : tk.status === "watch" ? "watch" : "active";
+              if (hit) cls += " hit";
+              if (dim) cls += " dim";
+              cells += `<div class="mini-slot ${cls}" style="grid-column: span ${tk.span}" title="${escapeHtml(tankPositionCode(tk) + " " + (tk.strain || "透明空缸"))}"></div>`;
+              slot += tk.span;
+            } else {
+              cells += `<div class="mini-slot empty"></div>`;
+              slot++;
+            }
+          }
+          tiersHtml += `
+            <div class="mini-tier">
+              <div class="mini-tier-lbl">${escapeHtml(rack.code)}${tier}</div>
+              <div class="mini-tier-slots" style="grid-template-columns: repeat(${rack.slotsPerTier}, minmax(0, 1fr))">${cells}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="room-rack-card ${hits > 0 ? "search-hit" : ""}" data-open-rack="${rack.id}">
+            <div class="room-rack-head">
+              <div>
+                <div class="room-rack-title">
+                  <span>${escapeHtml(rack.name)}</span>
+                  ${hits > 0 ? `<span class="param-pill hit">命中 ${hits} 缸</span>` : ""}
+                </div>
+                <div class="room-rack-loc">${escapeHtml(rack.location || `${rack.tiers} 層 × ${rack.slotsPerTier} 閥位`)}</div>
+              </div>
+              <div class="room-rack-params">
+                <span class="param-pill temp">${Number(rack.temp).toFixed(1)}°C</span>
+                <span class="param-pill">pH ${Number(rack.ph).toFixed(1)}</span>
+                <span class="param-pill">${rack.conductivity} μS</span>
+              </div>
+            </div>
+
+            <div class="mini-rack-frame">${tiersHtml}</div>
+
+            <div class="room-rack-foot">
+              <span>飼養 <strong>${st.activeTanks}</strong> 缸（${st.fishCount} 隻）· 空缸 ${st.clearTanks} · 空位 ${st.emptySlots}</span>
+              <span style="color:var(--primary);font-weight:700">進入管理 →</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="room-header">
+          <div>
+            <h1 class="section-heading">魚房空間總覽</h1>
+            <p class="section-desc">依實際魚房配置建立，點擊任一魚架檢視各層魚缸與進水閥位</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--text-muted)">
+            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:11px;height:11px;border-radius:3px;background:#2563eb;display:inline-block"></span>飼養中</span>
+            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:11px;height:11px;border-radius:3px;background:#e2e8f0;border:1px solid #94a3b8;display:inline-block"></span>透明空缸</span>
+            <span style="display:inline-flex;align-items:center;gap:4px"><span style="width:11px;height:11px;border-radius:3px;background:#fff;border:1px dashed #94a3b8;display:inline-block"></span>空閥位</span>
+          </div>
+        </div>
+
+        <div class="floorplan-card">
+          <div class="floorplan-grid-bg"></div>
+          <div class="floorplan-inner">
+            <div class="room-label-bar">
+              <span class="room-badge">斑馬魚循環水養殖室 · ${data.racks.length} 座系統魚架</span>
+              <span>點擊魚架進入正面層架視圖</span>
+            </div>
+            <div class="room-racks-grid">${cards}</div>
+            <div class="room-workbench">
+              <div><strong>中央操作區 / 耗材推車：</strong>配魚盒、撈魚網、燒杯、海鹽與飼料站</div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-sm" id="btn-room-add-tank">+ 快速新增魚缸</button>
+                <button class="btn btn-sm" id="btn-room-add-rack">+ 新增魚架</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Rack Front View
+    function renderRackView() {
+      const rack = getRack(ui.activeRackId) || data.racks[0];
+      if (!rack) {
+        return `<div class="table-card" style="padding:40px;text-align:center;color:var(--text-muted)">尚未建立任何魚架，請點擊右上角「+ 新增魚架」。</div>`;
+      }
+      ui.activeRackId = rack.id;
+      const filtering = hasActiveFilters();
+      const rackTanks = data.tanks.filter(t => t.rackId === rack.id);
+      const movingTank = ui.moveTankId ? getTank(ui.moveTankId) : null;
+
+      // Rack Tabs
+      const tabsHtml = data.racks.map(r => {
+        const st = getRackStats(r);
+        return `
+          <button class="rack-tab ${r.id === rack.id ? "active" : ""}" data-select-rack="${r.id}">
+            <span>${escapeHtml(r.name)}</span>
+            <span class="rack-tab-count">${st.activeTanks}/${st.totalTanks}</span>
+          </button>
+        `;
+      }).join("");
+
+      // Tiers HTML
+      let tiersHtml = "";
+      for (let tier = 1; tier <= rack.tiers; tier++) {
+        const tierTanks = rackTanks.filter(t => t.tier === tier).sort((a, b) => a.startSlot - b.startSlot);
+
+        // Valve bar (1..slotsPerTier)
+        let valvesHtml = "";
+        for (let s = 1; s <= rack.slotsPerTier; s++) {
+          const occupied = tierTanks.some(t => s >= t.startSlot && s < t.startSlot + t.span && t.status !== "clear");
+          valvesHtml += `
+            <div class="valve-cell" title="閥位 ${rack.code}${tier}-${String(s).padStart(2, "0")}">
+              <span class="valve-knob ${occupied ? "" : "closed"}"></span>
+              <span>${s}</span>
+            </div>
+          `;
+        }
+
+        // Tank slots
+        let slotsHtml = "";
+        let slot = 1;
+        while (slot <= rack.slotsPerTier) {
+          const tk = tierTanks.find(t => t.startSlot === slot);
+          if (tk) {
+            slotsHtml += renderTankCard(tk, filtering, movingTank);
+            slot += tk.span;
+          } else {
+            let extraCls = "";
+            let title = `點擊於 ${rack.code}${tier}-${String(slot).padStart(2, "0")} 新增魚缸`;
+            let canDropHere = false;
+            if (movingTank) {
+              canDropHere = canPlaceTank(rack.id, tier, slot, movingTank.span, movingTank.id);
+              extraCls = canDropHere ? "move-target" : "move-blocked";
+              title = canDropHere
+                ? `點擊移至 ${rack.code}${tier}-${String(slot).padStart(2, "0")}`
+                : `空間不足（需要連續 ${movingTank.span} 格）`;
+            }
+            slotsHtml += `
+              <button class="empty-slot ${extraCls}"
+                data-empty-slot="1"
+                data-rack="${rack.id}"
+                data-tier="${tier}"
+                data-slot="${slot}"
+                title="${title}">
+                <span style="font-size:16px;line-height:1">${movingTank ? (canDropHere ? "↓" : "·") : "+"}</span>
+                <span class="slot-num">${String(slot).padStart(2, "0")}</span>
+              </button>
+            `;
+            slot++;
+          }
+        }
+
+        tiersHtml += `
+          <div class="tier-block">
+            <div class="pvc-bar">
+              <div class="tier-tag">${escapeHtml(rack.code)}${tier}</div>
+              <div class="valve-row" style="grid-template-columns: repeat(${rack.slotsPerTier}, minmax(0, 1fr))">${valvesHtml}</div>
+            </div>
+            <div class="shelf-row">
+              <div class="shelf-side-rail">
+                <span>第${tier}層</span>
+              </div>
+              <div class="shelf-grid" style="grid-template-columns: repeat(${rack.slotsPerTier}, minmax(0, 1fr))">${slotsHtml}</div>
+            </div>
+            <div class="steel-shelf-lip"></div>
+          </div>
+        `;
+      }
+
+      const controlPanel = `
+        <div class="control-box" id="btn-edit-rack-water" title="點擊編輯魚架設定與水質參數">
+          <div class="ctrl-label">${escapeHtml(rack.name)}</div>
+          <div class="ctrl-led-screen">
+            ${Number(rack.temp).toFixed(1)}°
+            <span class="ctrl-led-sub">TEMP °C</span>
+          </div>
+          <div class="ctrl-metrics">
+            <div class="ctrl-metric">
+              <div class="ctrl-metric-k">電導度</div>
+              <div class="ctrl-metric-v">${rack.conductivity}</div>
+            </div>
+            <div class="ctrl-metric">
+              <div class="ctrl-metric-k">pH 值</div>
+              <div class="ctrl-metric-v">${Number(rack.ph).toFixed(1)}</div>
+            </div>
+          </div>
+          <div class="ctrl-lights">
+            <div class="ctrl-light-row"><span>幫浦</span><span class="led-dot ${rack.pumpOn ? "" : "off"}"></span></div>
+            <div class="ctrl-light-row"><span>UV燈</span><span class="led-dot ${rack.uvOn ? "" : "warn"}"></span></div>
+          </div>
+          <div style="font-size:9px;color:#64748b;margin-top:auto;text-align:center">點擊設定</div>
+        </div>
+      `;
+
+      const selectedTank = ui.selectedTankId ? getTank(ui.selectedTankId) : null;
+      const targetIds = getTargetTankIds();
+      const clearableCount = targetIds.filter(id => getTank(id)?.status !== "clear").length;
+      const isMulti = ui.selectedTankIds.size > 0;
+
+      return `
+        <div class="rack-toolbar">
+          <div class="rack-tabs">
+            <button class="btn btn-sm" id="btn-back-room">← 返回魚房</button>
+            ${tabsHtml}
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+            <button class="btn btn-sm ${ui.multiSelectMode || isMulti ? "btn-primary" : ""}" id="btn-toggle-multi">${isMulti ? `多選 (${ui.selectedTankIds.size})` : "批次多選"}</button>
+            <button class="btn btn-sm" id="btn-jump-list" ${selectedTank ? "" : "disabled"} title="${selectedTank ? `在魚缸清單中定位 ${escapeHtml(tankPositionCode(selectedTank))}` : "請先點選任一魚缸"}">在魚缸清單中定位</button>
+            <select id="select-label-mode" class="form-select" style="width:auto;height:30px;padding:0 8px;font-size:12px">
+              <option value="standard" ${ui.labelMode === "standard" ? "selected" : ""}>顯示：標準魚缸卡</option>
+              <option value="strain" ${ui.labelMode === "strain" ? "selected" : ""}>著色：依品系分色</option>
+              <option value="owner" ${ui.labelMode === "owner" ? "selected" : ""}>著色：依負責人分色</option>
+              <option value="age" ${ui.labelMode === "age" ? "selected" : ""}>著色：依魚齡熱度</option>
+            </select>
+            <button class="btn btn-sm" id="btn-edit-rack">魚架設定</button>
+            <button class="btn btn-sm btn-primary" id="btn-add-tank-here">+ 新增魚缸</button>
+            <button class="btn btn-sm btn-amber" id="btn-empty-to-clear" ${clearableCount === 0 ? "disabled" : ""}>${isMulti ? `清空為空缸 (${clearableCount})` : "清空為空缸"}</button>
+            <button class="btn btn-sm btn-danger" id="btn-delete-tank" ${targetIds.length === 0 ? "disabled" : ""}>${isMulti ? `移出架位 (${targetIds.length})` : "移出架位"}</button>
+          </div>
+        </div>
+
+        <div class="rack-stage-layout">
+          <div class="rack-unit-wrap">
+            ${controlPanel}
+            <div class="steel-frame">
+              ${tiersHtml}
+              <div class="sump-bar">
+                <div class="sump-pipes">
+                  <span class="sump-pill">循環底槽 & 雙濾心</span>
+                  <span class="sump-pill">最近巡檢：${escapeHtml(rack.lastCheck || "未記錄")}</span>
+                </div>
+                <div style="font-size:11px;opacity:.85">${escapeHtml(rack.note || rack.location || "")}</div>
+              </div>
+            </div>
+          </div>
+
+          ${renderInspector(selectedTank)}
+        </div>
+      `;
+    }
+
+    function renderTankCard(tk, filtering, movingTank) {
+      const hit = filtering && matchesFilters(tk);
+      const dim = filtering && !hit;
+      const isSelected = ui.selectedTankId === tk.id;
+      const isMultiSelected = ui.selectedTankIds.has(tk.id);
+      const isLocated = ui.locateTankId === tk.id;
+      const isMoveSource = movingTank && movingTank.id === tk.id;
+      const isSwapTarget = movingTank && movingTank.id !== tk.id && movingTank.span === tk.span;
+
+      let variantCls = "tank-blue";
+      let customStyle = "";
+      if (tk.status === "clear") variantCls = "tank-clear";
+      else if (tk.status === "watch") variantCls = "tank-watch";
+
+      const age = calcAge(tk.dob);
+
+      if (tk.status !== "clear" && ui.labelMode !== "standard") {
+        if (ui.labelMode === "strain") {
+          const c = hashColor(tk.strain);
+          customStyle = `background: linear-gradient(180deg, ${c.bg} 0%, ${c.border} 100%); border-color: ${c.text};`;
+        } else if (ui.labelMode === "owner") {
+          const c = hashColor(tk.owner || "未指定");
+          customStyle = `background: linear-gradient(180deg, ${c.bg} 0%, ${c.border} 100%); border-color: ${c.text};`;
+        } else if (ui.labelMode === "age") {
+          if (!age) customStyle = `background: linear-gradient(180deg, #cbd5e1, #94a3b8); border-color: #64748b;`;
+          else if (age.months < 3) customStyle = `background: linear-gradient(180deg, #6ee7b7, #10b981); border-color: #047857;`;
+          else if (age.months < 9) customStyle = `background: linear-gradient(180deg, #7dd3fc, #0284c7); border-color: #0369a1;`;
+          else if (age.months < AGE_WARN_MONTHS) customStyle = `background: linear-gradient(180deg, #fde68a, #f59e0b); border-color: #b45309;`;
+          else customStyle = `background: linear-gradient(180deg, #fda4af, #e11d48); border-color: #9f1239;`;
+        }
+      }
+
+      const cls = [
+        "tank-card",
+        variantCls,
+        `tank-span-${tk.span}`,
+        isSelected ? "selected" : "",
+        isMultiSelected ? "multi-selected" : "",
+        isLocated ? "locate-pulse" : "",
+        hit ? "search-hit" : "",
+        dim ? "dimmed" : "",
+        isMoveSource ? "move-source" : "",
+        isSwapTarget ? "swap-target" : ""
+      ].filter(Boolean).join(" ");
+
+      const sexObj = SEX_OPTIONS.find(s => s.id === tk.sex);
+      const sexBadge = tk.status !== "clear" && tk.sex && tk.sex !== "mixed"
+        ? `<span class="sex-tape ${tk.sex}">${sexObj ? sexObj.short : ""}</span>`
+        : "";
+
+      const sizeShort = getTankSize(tk);
+
+      if (tk.status === "clear") {
+        return `
+          <div class="${cls}" style="grid-column: span ${tk.span}" draggable="true" data-tank-id="${tk.id}" title="${escapeHtml(tankPositionCode(tk))} 透明空缸 (${sizeShort})">
+            ${isLocated ? `<span class="locate-pin">定位目標</span>` : ""}
+            ${isMultiSelected ? `<span class="multi-check">✓</span>` : ""}
+            <div class="tank-hose"></div>
+            <div class="tank-water-line"></div>
+            <div class="clear-tank-center">
+              <div>空缸</div>
+              <div class="clear-tank-sub">${sizeShort}</div>
+            </div>
+            <div class="tank-bottom-strip">
+              <span>${String(tk.startSlot).padStart(2, "0")}</span>
+              <span>待用</span>
+            </div>
+          </div>
+        `;
+      }
+
+      const isNarrow = tk.span === 1;
+
+      return `
+        <div class="${cls}" style="grid-column: span ${tk.span}; ${customStyle}" draggable="true" data-tank-id="${tk.id}" title="${escapeHtml(`${tankPositionCode(tk)} · ${tk.strain} (${sizeShort}, ${tk.count}隻)`)}">
+          ${isLocated ? `<span class="locate-pin">定位目標</span>` : ""}
+          ${isMultiSelected ? `<span class="multi-check">✓</span>` : ""}
+          ${tk.lid ? `<div class="tank-lid"></div>` : ""}
+          <div class="tank-hose"></div>
+          <div class="tank-water-line"></div>
+          <span class="tank-size-tag">${sizeShort}</span>
+          ${sexBadge}
+          <div class="tank-label-paper">
+            <div class="tank-card-strain">${escapeHtml(tk.strain || "未命名品系")}</div>
+            <div class="tank-card-meta">
+              ${isNarrow
+                ? `${age ? `<span class="age-badge ${age.isOld ? "old" : ""}">${age.text}</span>` : `<span>—</span>`}`
+                : `<span>${tk.dob ? tk.dob.slice(2).replace(/-/g, "/") : "無日期"}</span>${age ? `<span class="age-badge ${age.isOld ? "old" : ""}">${age.text}</span>` : ""}`
+              }
+            </div>
+            <div class="tank-card-foot">
+              <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(tk.owner || tk.source || "—")}</span>
+            </div>
+          </div>
+          <div class="tank-bottom-strip">
+            <span>${String(tk.startSlot).padStart(2, "0")}</span>
+            <span>${isNarrow ? `${tk.count}隻` : `${tk.count}隻 · ${sizeShort}`}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspector(tk) {
+      if (!tk) {
+        return `
+          <aside class="inspector">
+            <div class="inspector-head">
+              <strong style="font-size:13.5px">魚缸詳情</strong>
+            </div>
+            <div class="inspector-empty">
+              <div class="inspector-empty-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+              </div>
+              <div style="font-weight:700;color:#334155;margin-bottom:4px">尚未選取魚缸</div>
+              <div>點擊左側魚架上的任一魚缸檢視或快速調整數量，或點擊虛線空位新增魚缸。</div>
+            </div>
+          </aside>
+        `;
+      }
+
+      const age = calcAge(tk.dob);
+      const sexLabel = (SEX_OPTIONS.find(s => s.id === tk.sex) || SEX_OPTIONS[0]).label;
+      const sizeLabel = getTankSize(tk);
+      const statusLabel = tk.status === "clear" ? "透明空缸" : tk.status === "watch" ? "隔離觀察" : "飼養中";
+
+      return `
+        <aside class="inspector">
+          <div class="inspector-head">
+            <div style="display:flex;align-items:center;gap:8px;min-width:0">
+              <span class="pos-badge">${escapeHtml(tankPositionCode(tk))}</span>
+              <span style="font-size:12px;font-weight:700;color:var(--text-muted)">${sizeLabel}${tk.lid ? " · 加蓋" : ""}</span>
+            </div>
+            <button class="btn btn-sm" id="btn-close-inspector" style="height:26px;padding:0 7px">×</button>
+          </div>
+
+          <div class="inspector-body">
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <span class="param-pill ${tk.status === "watch" ? "hit" : "temp"}">${statusLabel}</span>
+                ${tk.source ? `<span class="param-pill">${escapeHtml(tk.source)}</span>` : ""}
+                ${age && age.isOld && tk.status !== "clear" ? `<span class="param-pill hit">⚠ 建議保種</span>` : ""}
+              </div>
+              <h2 style="font-size:18px;font-weight:800;color:#0f172a;margin-top:6px;line-height:1.25">
+                ${escapeHtml(tk.status === "clear" ? "透明空缸（待放魚）" : (tk.strain || "未命名品系"))}
+              </h2>
+              ${tk.iacuc ? `<div class="font-mono" style="font-size:11.5px;color:var(--text-muted);margin-top:2px">IACUC / 編號：${escapeHtml(tk.iacuc)}</div>` : ""}
+            </div>
+
+            ${tk.status !== "clear" ? `
+              <div class="counter-row">
+                <div>
+                  <div style="font-size:11px;font-weight:700;color:#0369a1">目前魚隻數量</div>
+                  <div style="font-size:11px;color:#64748b">死亡或取用時可快速微調</div>
+                </div>
+                <div class="counter-btns">
+                  <button class="counter-btn" data-count-delta="-1" title="減少 1 隻">−</button>
+                  <span class="counter-val">${tk.count}</span>
+                  <button class="counter-btn" data-count-delta="1" title="增加 1 隻">+</button>
+                </div>
+              </div>
+
+              <div class="kv-grid">
+                <div class="kv-box">
+                  <div class="kv-label">出生日期 (DOB)</div>
+                  <div class="kv-val font-mono">${escapeHtml(tk.dob || "未填寫")}</div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">目前魚齡</div>
+                  <div class="kv-val font-mono" style="${age && age.isOld ? "color:#b45309" : ""}">
+                    ${age ? `${age.text}（${age.days} 天）` : "—"}
+                  </div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">性別 / 階段</div>
+                  <div class="kv-val">${sexLabel}</div>
+                </div>
+                <div class="kv-box">
+                  <div class="kv-label">來源</div>
+                  <div class="kv-val">${escapeHtml(tk.source || "未指定")}</div>
+                </div>
+                <div class="kv-box" style="grid-column: 1 / -1">
+                  <div class="kv-label">負責人</div>
+                  <div class="kv-val">${escapeHtml(tk.owner || "未指定")}</div>
+                </div>
+              </div>
+            ` : `
+              <div class="kv-box" style="font-size:12.5px;color:#475569">
+                此格放置了一個已清洗的 <strong>${sizeLabel} 透明空缸</strong>，可直接點下方「編輯 / 放魚」開始記錄新魚群。
+              </div>
+            `}
+
+            <div class="kv-box">
+              <div class="kv-label">備註 / 飼養紀錄</div>
+              <div style="font-size:12.5px;color:#334155;margin-top:3px;white-space:pre-wrap">${escapeHtml(tk.note || "無備註")}</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">
+              <button class="btn btn-primary" id="btn-edit-tank">${tk.status === "clear" ? "放魚 / 編輯" : "編輯魚缸"}</button>
+              <button class="btn" id="btn-move-tank">移動 / 換位</button>
+              ${tk.status !== "clear" ? `<button class="btn" id="btn-split-tank">分缸複製</button>` : `<button class="btn" id="btn-print-single" disabled>列印單張卡</button>`}
+              ${tk.status !== "clear" ? `<button class="btn" id="btn-print-single">列印單張卡</button>` : `<button class="btn" disabled style="opacity:.45">透明空缸</button>`}
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    // 3. List Table View
+    function renderListView() {
+      const list = data.tanks.filter(matchesFilters).slice();
+      const dir = ui.sortDir === "asc" ? 1 : -1;
+      list.sort((a, b) => {
+        if (ui.sortKey === "pos") return tankPositionCode(a).localeCompare(tankPositionCode(b)) * dir;
+        if (ui.sortKey === "status") return (a.status || "").localeCompare(b.status || "") * dir;
+        if (ui.sortKey === "size") return (parseFloat(getTankSize(a)) - parseFloat(getTankSize(b))) * dir;
+        if (ui.sortKey === "iacuc") return (a.iacuc || "").localeCompare(b.iacuc || "") * dir;
+        if (ui.sortKey === "strain") return (a.strain || "").localeCompare(b.strain || "") * dir;
+        if (ui.sortKey === "dob") return (a.dob || "9999").localeCompare(b.dob || "9999") * dir;
+        if (ui.sortKey === "count") return ((a.count || 0) - (b.count || 0)) * dir;
+        if (ui.sortKey === "sex") return (a.sex || "").localeCompare(b.sex || "") * dir;
+        if (ui.sortKey === "source") return (a.source || "").localeCompare(b.source || "") * dir;
+        if (ui.sortKey === "owner") return (a.owner || "").localeCompare(b.owner || "") * dir;
+        return 0;
+      });
+
+      const arrow = key => ui.sortKey === key ? (ui.sortDir === "asc" ? " ↑" : " ↓") : "";
+
+      const rows = list.length ? list.map(tk => {
+        const age = calcAge(tk.dob);
+        const sexObj = SEX_OPTIONS.find(s => s.id === tk.sex);
+        const sizeShort = getTankSize(tk);
+        const statusText = tk.status === "clear" ? "透明空缸" : tk.status === "watch" ? "隔離觀察" : "飼養中";
+        const statusCls = tk.status === "watch" ? "hit" : tk.status === "clear" ? "" : "temp";
+        const isListLocated = ui.locateListTankId === tk.id;
+        const isListSelected = ui.selectedTankId === tk.id;
+
+        return `
+          <tr data-list-row="${tk.id}" class="${isListLocated ? "list-locate-pulse" : isListSelected ? "list-selected" : ""}">
+            <td class="font-mono" style="font-weight:800;white-space:nowrap;color:#0f172a">
+              ${escapeHtml(tankPositionCode(tk))}${isListLocated ? `<span class="list-locate-badge">定位目標</span>` : ""}
+            </td>
+            <td style="white-space:nowrap">
+              <span class="param-pill ${statusCls}">${statusText}</span>
+            </td>
+            <td class="font-mono" style="white-space:nowrap;font-weight:700">${sizeShort}</td>
+            <td class="font-mono" style="white-space:nowrap;color:#475569">${escapeHtml(tk.iacuc || "—")}</td>
+            <td style="min-width:150px">
+              <strong style="color:#0f172a">${escapeHtml(tk.status === "clear" ? "（透明空缸）" : (tk.strain || "未命名"))}</strong>
+            </td>
+            <td class="font-mono" style="white-space:nowrap">${escapeHtml(tk.dob || "—")}</td>
+            <td class="font-mono" style="white-space:nowrap">${age && tk.status !== "clear" ? `<span class="age-badge ${age.isOld ? "old" : ""}">${age.text}</span>` : "—"}</td>
+            <td class="font-mono" style="font-weight:700;white-space:nowrap">${tk.status === "clear" ? "0" : tk.count}</td>
+            <td style="white-space:nowrap">${tk.status === "clear" ? "—" : (sexObj ? sexObj.label : "")}</td>
+            <td style="white-space:nowrap">${tk.status === "clear" ? "—" : (tk.source ? `<span class="param-pill">${escapeHtml(tk.source)}</span>` : "—")}</td>
+            <td style="white-space:nowrap">${escapeHtml(tk.owner || "—")}</td>
+            <td style="color:#475569;min-width:150px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escapeHtml(tk.note || "")}">${escapeHtml(tk.note || "—")}</td>
+            <td class="col-actions">
+              <div style="display:flex;align-items:center;gap:5px">
+                <button type="button" class="btn btn-sm btn-primary" data-list-edit="${tk.id}" style="height:26px;padding:0 9px;font-size:11.5px">編輯</button>
+                <button type="button" class="btn btn-sm" data-jump-tank="${tk.id}" style="height:26px;padding:0 8px;font-size:11.5px">定位</button>
+                <button type="button" class="btn btn-sm btn-amber" data-list-empty="${tk.id}" ${tk.status === "clear" ? "disabled" : ""} style="height:26px;padding:0 8px;font-size:11.5px" title="清空為透明空缸">空缸</button>
+                <button type="button" class="btn btn-sm btn-danger" data-list-delete="${tk.id}" style="height:26px;padding:0 8px;font-size:11.5px" title="從魚架移出">移出</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="13" style="text-align:center;padding:36px;color:var(--text-muted)">沒有符合條件的魚缸</td></tr>`;
+
+      return `
+        <div class="room-header">
+          <div>
+            <h1 class="section-heading">魚缸清單總表（${list.length} 缸）</h1>
+            <p class="section-desc">點「編輯」可直接在清單中修改資訊，點「定位」可跳轉至所屬魚架並發亮彈跳標示</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-sm" id="btn-export-csv">匯出 CSV 表格</button>
+            <button class="btn btn-sm btn-primary" id="btn-list-add-tank">+ 新增魚缸</button>
+          </div>
+        </div>
+        <div class="table-card">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th data-sort="pos">位置${arrow("pos")}</th>
+                <th data-sort="status">狀態${arrow("status")}</th>
+                <th data-sort="size">規格${arrow("size")}</th>
+                <th data-sort="iacuc">IACUC / 編號${arrow("iacuc")}</th>
+                <th data-sort="strain">品系 / 基因型${arrow("strain")}</th>
+                <th data-sort="dob">出生日期${arrow("dob")}</th>
+                <th>魚齡</th>
+                <th data-sort="count">數量${arrow("count")}</th>
+                <th data-sort="sex">性別${arrow("sex")}</th>
+                <th data-sort="source">來源${arrow("source")}</th>
+                <th data-sort="owner">負責人${arrow("owner")}</th>
+                <th>備註</th>
+                <th class="col-actions">操作</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // ==================== MODALS ====================
+    function openModal(html) {
+      document.getElementById("modal-box").innerHTML = html;
+      document.getElementById("modal-backdrop").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("modal-backdrop").classList.add("hidden");
+      document.getElementById("modal-box").innerHTML = "";
+    }
+
+    function openTankModal({ mode = "create", tank = null, presetRackId = null, presetTier = 1, presetSlot = 1, isSplit = false }) {
+      const rackId = tank ? tank.rackId : (presetRackId || ui.activeRackId || data.racks[0]?.id);
+      const rack = getRack(rackId) || data.racks[0];
+      if (!rack) return showToast("請先建立魚架");
+
+      const val = tank ? { ...tank, size: getTankSize(tank), source: tank.source || "" } : {
+        rackId: rack.id,
+        tier: presetTier,
+        startSlot: presetSlot,
+        size: "1.5L",
+        span: 1,
+        status: "active",
+        tone: "blue",
+        lid: false,
+        iacuc: "",
+        species: "Zebra fish",
+        strain: "",
+        dob: new Date().toISOString().slice(0, 10),
+        count: 10,
+        sex: "mixed",
+        source: "自行繁殖",
+        owner: "",
+        tape: "none",
+        dot: "none",
+        note: ""
+      };
+
+      const isCustomSource = Boolean(val.source && !SOURCE_PRESETS.includes(val.source));
+      const sourceSelectVal = isCustomSource ? "__custom__" : (val.source || "");
+
+      const title = isSplit ? "分缸 / 複製魚缸" : (mode === "edit" ? `編輯魚缸 (${tankPositionCode(tank)})` : "新增魚缸");
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${escapeHtml(title)}</div>
+          <button class="btn btn-sm" data-close-modal="1">×</button>
+        </div>
+        <form id="tank-form">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label">魚架</label>
+                <select class="form-select" name="rackId" id="tf-rack">
+                  ${data.racks.map(r => `<option value="${r.id}" ${r.id === val.rackId ? "selected" : ""}>${escapeHtml(r.name)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label">層位 / 起始閥位</label>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+                  <select class="form-select" name="tier" id="tf-tier"></select>
+                  <select class="form-select" name="startSlot" id="tf-slot"></select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">魚缸規格</label>
+                <select class="form-select" name="size" id="tf-size">
+                  ${SIZE_OPTIONS.map(o => `<option value="${o.id}" ${o.id === val.size ? "selected" : ""}>${o.label}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label">缸體狀態</label>
+                <select class="form-select" name="status" id="tf-status">
+                  ${STATUS_OPTIONS.map(o => `<option value="${o.id}" ${o.id === val.status ? "selected" : ""}>${o.label}</option>`).join("")}
+                </select>
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label">品系 / 基因型 (Strain / Genotype)</label>
+                <input class="form-input" name="strain" value="${escapeHtml(val.strain)}" placeholder="例如：WT (AB)、Tg(fli1:EGFP)、casper" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">出生日期 (DOB)</label>
+                <input class="form-input font-mono" type="date" name="dob" value="${escapeHtml(val.dob)}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">魚隻數量</label>
+                <input class="form-input font-mono" type="number" min="0" max="500" name="count" value="${val.count}" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">性別 / 階段</label>
+                <select class="form-select" name="sex">
+                  ${SEX_OPTIONS.map(s => `<option value="${s.id}" ${s.id === val.sex ? "selected" : ""}>${s.label}</option>`).join("")}
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="form-label">負責人 / 飼養者</label>
+                <input class="form-input" name="owner" value="${escapeHtml(val.owner)}" placeholder="姓名" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">IACUC / 實驗編號</label>
+                <input class="form-input font-mono" name="iacuc" value="${escapeHtml(val.iacuc)}" placeholder="選填" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">來源</label>
+                <select class="form-select" name="sourceSelect" id="tf-source-select">
+                  <option value="" ${sourceSelectVal === "" ? "selected" : ""}>未指定</option>
+                  ${SOURCE_PRESETS.map(s => `<option value="${escapeHtml(s)}" ${sourceSelectVal === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+                  <option value="__custom__" ${sourceSelectVal === "__custom__" ? "selected" : ""}>其他（自行填寫…）</option>
+                </select>
+                <input class="form-input" name="sourceCustom" id="tf-source-custom" value="${escapeHtml(isCustomSource ? val.source : "")}" placeholder="請輸入自訂來源…" style="margin-top:6px;display:${isCustomSource ? "block" : "none"}" />
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label">備註</label>
+                <textarea class="form-textarea" name="note" placeholder="交配紀錄、篩選條件、換水備註…">${escapeHtml(val.note)}</textarea>
+              </div>
+            </div>
+            <div id="tf-error" style="color:var(--rose);font-size:12px;font-weight:600;display:none"></div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn" data-close-modal="1">取消</button>
+            <button type="submit" class="btn btn-primary">${mode === "edit" ? "儲存變更" : "放入魚架"}</button>
+          </div>
+        </form>
+      `);
+
+      // Wire dynamic tier/slot selectors
+      const rackSel = document.getElementById("tf-rack");
+      const tierSel = document.getElementById("tf-tier");
+      const slotSel = document.getElementById("tf-slot");
+      const sizeSel = document.getElementById("tf-size");
+      const sourceSel = document.getElementById("tf-source-select");
+      const sourceCustomInput = document.getElementById("tf-source-custom");
+
+      sourceSel.addEventListener("change", () => {
+        const showCustom = sourceSel.value === "__custom__";
+        sourceCustomInput.style.display = showCustom ? "block" : "none";
+        if (showCustom) sourceCustomInput.focus();
+      });
+
+      function populatePositionSelectors(keepTier, keepSlot) {
+        const r = getRack(rackSel.value);
+        if (!r) return;
+        tierSel.innerHTML = Array.from({ length: r.tiers }, (_, i) => i + 1)
+          .map(t => `<option value="${t}" ${t === keepTier ? "selected" : ""}>第 ${t} 層 (${r.code}${t})</option>`).join("");
+        const sp = getSizeOption(sizeSel.value).span;
+        const ignoreId = mode === "edit" ? tank.id : null;
+        slotSel.innerHTML = Array.from({ length: Math.max(1, r.slotsPerTier - sp + 1) }, (_, i) => i + 1)
+          .map(s => {
+            const ok = canPlaceTank(r.id, Number(tierSel.value), s, sp, ignoreId);
+            return `<option value="${s}" ${s === keepSlot ? "selected" : ""}>${String(s).padStart(2, "0")} 號${ok ? "" : " (已佔用)"}</option>`;
+          }).join("");
+      }
+      populatePositionSelectors(val.tier, val.startSlot);
+
+      rackSel.addEventListener("change", () => populatePositionSelectors(1, 1));
+      tierSel.addEventListener("change", () => populatePositionSelectors(Number(tierSel.value), Number(slotSel.value)));
+      sizeSel.addEventListener("change", () => populatePositionSelectors(Number(tierSel.value), Number(slotSel.value)));
+
+      document.getElementById("tank-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const nextRackId = fd.get("rackId");
+        const nextTier = Number(fd.get("tier"));
+        const nextStartSlot = Number(fd.get("startSlot"));
+        const nextSize = String(fd.get("size") || "1.5L");
+        const nextSpan = getSizeOption(nextSize).span;
+        const ignoreId = mode === "edit" ? tank.id : null;
+
+        if (!canPlaceTank(nextRackId, nextTier, nextStartSlot, nextSpan, ignoreId)) {
+          const err = document.getElementById("tf-error");
+          err.textContent = "所選格位與其他魚缸重疊或超出層架寬度，請更換空位或縮小魚缸規格。";
+          err.style.display = "block";
+          return;
+        }
+
+        const status = fd.get("status");
+        const srcSelVal = String(fd.get("sourceSelect") || "");
+        const source = srcSelVal === "__custom__"
+          ? String(fd.get("sourceCustom") || "").trim()
+          : srcSelVal;
+
+        const payload = {
+          rackId: nextRackId,
+          tier: nextTier,
+          startSlot: nextStartSlot,
+          size: nextSize,
+          span: nextSpan,
+          status,
+          tone: val.tone || "blue",
+          lid: Boolean(val.lid),
+          iacuc: String(fd.get("iacuc") || "").trim(),
+          species: "Zebra fish",
+          strain: String(fd.get("strain") || "").trim(),
+          dob: String(fd.get("dob") || "").trim(),
+          count: status === "clear" ? 0 : Math.max(0, Number(fd.get("count")) || 0),
+          sex: fd.get("sex") || "mixed",
+          source,
+          owner: String(fd.get("owner") || "").trim(),
+          tape: val.tape || "none",
+          dot: val.dot || "none",
+          note: String(fd.get("note") || "").trim()
+        };
+
+        commitChange(() => {
+          if (mode === "edit") {
+            const idx = data.tanks.findIndex(t => t.id === tank.id);
+            if (idx >= 0) data.tanks[idx] = { ...data.tanks[idx], ...payload };
+            ui.selectedTankId = tank.id;
+          } else {
+            const newTank = { id: uid("tk"), ...payload };
+            data.tanks.push(newTank);
+            ui.selectedTankId = newTank.id;
+          }
+          ui.activeRackId = nextRackId;
+          if (ui.view === "room") ui.view = "rack";
+        }, mode === "edit" ? "已更新魚缸資料" : "已放入新魚缸");
+
+        closeModal();
+      });
+    }
+
+    function openRackModal(rack = null) {
+      const isEdit = Boolean(rack);
+      const nextCode = String.fromCharCode(65 + data.racks.length);
+      const v = rack || {
+        name: `${nextCode} 架`,
+        code: nextCode,
+        location: "",
+        tiers: 4,
+        slotsPerTier: 12,
+        temp: 28.0,
+        conductivity: 510,
+        ph: 7.2,
+        pumpOn: true,
+        uvOn: true,
+        lastCheck: new Date().toISOString().slice(0, 10),
+        note: ""
+      };
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">${isEdit ? `魚架與水質設定 · ${escapeHtml(rack.name)}` : "新增系統魚架"}</div>
+          <button class="btn btn-sm" data-close-modal="1">×</button>
+        </div>
+        <form id="rack-form">
+          <div class="modal-body">
+            <div class="form-grid">
+              <div class="form-field">
+                <label class="form-label">魚架名稱</label>
+                <input class="form-input" name="name" required value="${escapeHtml(v.name)}" placeholder="例如：D 架" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">位置代號 (單字元/簡碼)</label>
+                <input class="form-input font-mono" name="code" required maxlength="3" value="${escapeHtml(v.code)}" placeholder="如 A、B、C" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">層數 (1–6 層)</label>
+                <input class="form-input font-mono" type="number" min="1" max="6" name="tiers" value="${v.tiers}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">每層閥位格數 (6–16 格)</label>
+                <input class="form-input font-mono" type="number" min="6" max="16" name="slotsPerTier" value="${v.slotsPerTier}" />
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label">魚房內位置說明</label>
+                <input class="form-input" name="location" value="${escapeHtml(v.location)}" placeholder="例如：靠門右側牆面" />
+              </div>
+
+              <div class="form-field">
+                <label class="form-label">水溫 (°C)</label>
+                <input class="form-input font-mono" type="number" step="0.1" name="temp" value="${v.temp}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">電導度 (μS/cm)</label>
+                <input class="form-input font-mono" type="number" step="10" name="conductivity" value="${v.conductivity}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">pH 值</label>
+                <input class="form-input font-mono" type="number" step="0.1" name="ph" value="${v.ph}" />
+              </div>
+              <div class="form-field">
+                <label class="form-label">最近巡檢日期</label>
+                <input class="form-input font-mono" type="date" name="lastCheck" value="${escapeHtml(v.lastCheck || "")}" />
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label">設備狀態</label>
+                <div style="display:flex;gap:16px;font-size:13px;padding-top:2px">
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                    <input type="checkbox" name="pumpOn" ${v.pumpOn ? "checked" : ""} /> 循環幫浦運轉中
+                  </label>
+                  <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                    <input type="checkbox" name="uvOn" ${v.uvOn ? "checked" : ""} /> 紫外線殺菌燈開啟
+                  </label>
+                </div>
+              </div>
+
+              <div class="form-field full">
+                <label class="form-label">備註</label>
+                <textarea class="form-textarea" name="note">${escapeHtml(v.note || "")}</textarea>
+              </div>
+            </div>
+            <div id="rf-error" style="color:var(--rose);font-size:12px;font-weight:600;display:none"></div>
+          </div>
+          <div class="modal-foot" style="justify-content:space-between">
+            <div>
+              ${isEdit && data.racks.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" id="btn-delete-rack">刪除此魚架</button>` : ""}
+            </div>
+            <div style="display:flex;gap:8px">
+              <button type="button" class="btn" data-close-modal="1">取消</button>
+              <button type="submit" class="btn btn-primary">${isEdit ? "儲存設定" : "建立魚架"}</button>
+            </div>
+          </div>
+        </form>
+      `);
+
+      const delBtn = document.getElementById("btn-delete-rack");
+      if (delBtn) {
+        delBtn.addEventListener("click", () => {
+          const count = data.tanks.filter(t => t.rackId === rack.id).length;
+          if (!confirm(`確定要刪除「${rack.name}」嗎？${count > 0 ? `（該架內尚有 ${count} 個魚缸，將一併移除）` : ""}`)) return;
+          commitChange(() => {
+            data.racks = data.racks.filter(r => r.id !== rack.id);
+            data.tanks = data.tanks.filter(t => t.rackId !== rack.id);
+            ui.activeRackId = data.racks[0]?.id || null;
+            ui.selectedTankId = null;
+          }, `已刪除 ${rack.name}`);
+          closeModal();
+        });
+      }
+
+      document.getElementById("rack-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const tiers = Math.min(6, Math.max(1, Number(fd.get("tiers")) || 4));
+        const slotsPerTier = Math.min(16, Math.max(6, Number(fd.get("slotsPerTier")) || 12));
+
+        if (isEdit) {
+          const outOfBounds = data.tanks.some(t =>
+            t.rackId === rack.id && (t.tier > tiers || t.startSlot + t.span - 1 > slotsPerTier)
+          );
+          if (outOfBounds) {
+            const err = document.getElementById("rf-error");
+            err.textContent = "目標縮減範圍內仍有魚缸，請先移走超出範圍的魚缸再調整規格。";
+            err.style.display = "block";
+            return;
+          }
+        }
+
+        const payload = {
+          name: String(fd.get("name") || "").trim() || "新魚架",
+          code: String(fd.get("code") || "R").trim().toUpperCase(),
+          location: String(fd.get("location") || "").trim(),
+          tiers,
+          slotsPerTier,
+          temp: Number(fd.get("temp")) || 28.0,
+          conductivity: Number(fd.get("conductivity")) || 500,
+          ph: Number(fd.get("ph")) || 7.2,
+          pumpOn: fd.get("pumpOn") === "on",
+          uvOn: fd.get("uvOn") === "on",
+          lastCheck: String(fd.get("lastCheck") || "").trim(),
+          note: String(fd.get("note") || "").trim()
+        };
+
+        commitChange(() => {
+          if (isEdit) {
+            const idx = data.racks.findIndex(r => r.id === rack.id);
+            if (idx >= 0) data.racks[idx] = { ...data.racks[idx], ...payload };
+          } else {
+            const newRack = { id: uid("rack"), controlSide: "left", ...payload };
+            data.racks.push(newRack);
+            ui.activeRackId = newRack.id;
+            ui.view = "rack";
+          }
+        }, isEdit ? "已更新魚架設定" : `已建立 ${payload.name}`);
+        closeModal();
+      });
+    }
+
+    function openBackupModal() {
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">備份、匯入與資料管理</div>
+          <button class="btn btn-sm" data-close-modal="1">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="kv-box">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">匯出備份檔 (JSON)</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">完整保存所有魚架設定、水質參數與魚缸紀錄，可離線傳給同事或換電腦還原。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" id="btn-dl-json">下載 JSON 完整備份</button>
+              <button class="btn btn-sm" id="btn-dl-csv">匯出 CSV 清單 (Excel)</button>
+            </div>
+          </div>
+
+          <div class="kv-box">
+            <div style="font-weight:700;font-size:13px;margin-bottom:4px">還原備份檔 (JSON)</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">選擇先前匯出的 .json 檔案還原資料（支援復原上一步）。</div>
+            <button class="btn btn-sm" id="btn-trigger-import">選擇 JSON 檔案匯入…</button>
+          </div>
+
+          <div class="kv-box" style="border-color:#fecdd3;background:#fff1f2">
+            <div style="font-weight:700;font-size:13px;color:#9f1239;margin-bottom:4px">重設資料</div>
+            <div style="font-size:12px;color:#881337;margin-bottom:10px">需要重新整理或從空白開始記錄自己的魚房時使用（皆可 Ctrl+Z 復原）。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" id="btn-reset-demo">還原預設範例魚房</button>
+              <button class="btn btn-danger btn-sm" id="btn-clear-tanks">清空所有魚缸（保留魚架）</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-close-modal="1">關閉</button>
+        </div>
+      `);
+
+      document.getElementById("btn-dl-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `FishRoom_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("已下載 JSON 備份檔");
+      });
+
+      document.getElementById("btn-dl-csv").addEventListener("click", exportCsv);
+
+      document.getElementById("btn-trigger-import").addEventListener("click", () => {
+        document.getElementById("json-file-input").click();
+      });
+
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        if (!confirm("確定要重設為預設魚房範例資料嗎？")) return;
+        commitChange(() => {
+          data = createDefaultData();
+          ui.activeRackId = data.racks[0].id;
+          ui.selectedTankId = null;
+          ui.moveTankId = null;
+        }, "已還原預設魚房資料");
+        closeModal();
+      });
+
+      document.getElementById("btn-clear-tanks").addEventListener("click", () => {
+        if (!confirm("確定要清空所有魚缸資料，僅保留目前的魚架嗎？")) return;
+        commitChange(() => {
+          data.tanks = [];
+          ui.selectedTankId = null;
+          ui.moveTankId = null;
+        }, "已清空所有魚缸");
+        closeModal();
+      });
+    }
+
+    function exportCsv() {
+      const headers = ["位置", "魚架", "狀態", "規格", "IACUC", "品系/基因型", "出生日期", "魚齡", "數量", "性別", "來源", "負責人", "備註"];
+      const rows = data.tanks
+        .slice()
+        .sort((a, b) => tankPositionCode(a).localeCompare(tankPositionCode(b)))
+        .map(tk => {
+          const rack = getRack(tk.rackId);
+          const age = calcAge(tk.dob);
+          const sex = (SEX_OPTIONS.find(s => s.id === tk.sex) || SEX_OPTIONS[0]).label;
+          const size = getTankSize(tk);
+          return [
+            tankPositionCode(tk),
+            rack ? rack.name : "",
+            tk.status === "clear" ? "透明空缸" : tk.status === "watch" ? "隔離觀察" : "飼養中",
+            size,
+            tk.iacuc,
+            tk.strain,
+            tk.dob,
+            age && tk.status !== "clear" ? age.text : "",
+            tk.status === "clear" ? 0 : tk.count,
+            tk.status === "clear" ? "" : sex,
+            tk.source || "",
+            tk.owner,
+            tk.note
+          ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",");
+        });
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\r\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `FishRoom_list_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToast("已匯出 CSV 清單");
+    }
+
+    function openPrintModal(singleTank = null) {
+      if (singleTank) {
+        triggerPrintCards([singleTank], `單張魚缸標籤卡 · ${tankPositionCode(singleTank)}`);
+        return;
+      }
+      const rack = getRack(ui.activeRackId);
+      const activeCount = data.tanks.filter(t => t.status !== "clear").length;
+      const rackActiveCount = rack ? data.tanks.filter(t => t.rackId === rack.id && t.status !== "clear").length : 0;
+
+      openModal(`
+        <div class="modal-head">
+          <div class="modal-title">列印實體魚缸標籤卡</div>
+          <button class="btn btn-sm" data-close-modal="1">×</button>
+        </div>
+        <div class="modal-body">
+          <p style="font-size:12.5px;color:var(--text-muted)">
+            採用與魚房實物相同的白底黑框表格式標籤（A4 三欄排版），列印後即可直接裁剪貼在魚缸正面。
+          </p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            ${rack ? `<button class="btn btn-primary" id="btn-print-rack">列印目前魚架：${escapeHtml(rack.name)}（${rackActiveCount} 張）</button>` : ""}
+            <button class="btn" id="btn-print-all">列印全魚房飼養中魚缸（${activeCount} 張）</button>
+            ${hasActiveFilters() ? `<button class="btn" id="btn-print-filtered">僅列印目前篩選結果（${data.tanks.filter(t => t.status !== "clear" && matchesFilters(t)).length} 張）</button>` : ""}
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-close-modal="1">取消</button>
+        </div>
+      `);
+
+      const prRack = document.getElementById("btn-print-rack");
+      if (prRack) {
+        prRack.addEventListener("click", () => {
+          const list = data.tanks.filter(t => t.rackId === rack.id && t.status !== "clear");
+          closeModal();
+          triggerPrintCards(list, `${rack.name} 魚缸標籤卡`);
+        });
+      }
+      document.getElementById("btn-print-all").addEventListener("click", () => {
+        const list = data.tanks.filter(t => t.status !== "clear");
+        closeModal();
+        triggerPrintCards(list, "全魚房魚缸標籤卡");
+      });
+      const prFilt = document.getElementById("btn-print-filtered");
+      if (prFilt) {
+        prFilt.addEventListener("click", () => {
+          const list = data.tanks.filter(t => t.status !== "clear" && matchesFilters(t));
+          closeModal();
+          triggerPrintCards(list, "篩選魚缸標籤卡");
+        });
+      }
+    }
+
+    function triggerPrintCards(tanks, heading) {
+      if (!tanks.length) return showToast("沒有可列印的飼養中魚缸");
+      const sorted = tanks.slice().sort((a, b) => tankPositionCode(a).localeCompare(tankPositionCode(b)));
+      const cardsHtml = sorted.map(tk => {
+        const sex = (SEX_OPTIONS.find(s => s.id === tk.sex) || SEX_OPTIONS[0]).label;
+        return `
+          <div class="print-card">
+            <table>
+              <tr><td class="pc-k">IACUC / Pos</td><td class="pc-v font-mono">${escapeHtml(tk.iacuc || "—")} · <strong>${escapeHtml(tankPositionCode(tk))}</strong></td></tr>
+              <tr><td class="pc-k">Species</td><td class="pc-v">${escapeHtml(tk.species || "Zebra fish")}</td></tr>
+              <tr><td class="pc-k">Strain</td><td class="pc-v"><strong>${escapeHtml(tk.strain || "—")}</strong></td></tr>
+              <tr><td class="pc-k">Source</td><td class="pc-v">${escapeHtml(tk.source || "—")}</td></tr>
+              <tr><td class="pc-k">DOB</td><td class="pc-v font-mono">${escapeHtml(tk.dob || "—")}</td></tr>
+              <tr><td class="pc-k">Owner</td><td class="pc-v">${escapeHtml(tk.owner || "—")}</td></tr>
+              <tr><td class="pc-k">Note / Sex</td><td class="pc-v">${escapeHtml(sex)} · ${tk.count}隻 ${tk.note ? `· ${escapeHtml(tk.note)}` : ""}</td></tr>
+            </table>
+          </div>
+        `;
+      }).join("");
+
+      document.getElementById("print-area").innerHTML = `
+        <div class="print-header">
+          <span>虛擬魚房 FishRoom — ${escapeHtml(heading)}</span>
+          <span>列印日期：${new Date().toISOString().slice(0, 10)}</span>
+        </div>
+        <div class="print-grid">${cardsHtml}</div>
+      `;
+      setTimeout(() => window.print(), 60);
+    }
+
+    // ==================== MOVE / SWAP LOGIC ====================
+    function moveTankToEmptySlot(tankId, rackId, tier, startSlot) {
+      const tk = getTank(tankId);
+      if (!tk) return;
+      if (!canPlaceTank(rackId, tier, startSlot, tk.span, tk.id)) {
+        return showToast(`此位置空間不足（需要連續 ${tk.span} 格）`);
+      }
+      commitChange(() => {
+        tk.rackId = rackId;
+        tk.tier = tier;
+        tk.startSlot = startSlot;
+        ui.moveTankId = null;
+        ui.selectedTankId = tk.id;
+        ui.activeRackId = rackId;
+      }, `已移至 ${tankPositionCode(tk)}`);
+    }
+
+    function swapTanks(tankAId, tankBId) {
+      const a = getTank(tankAId);
+      const b = getTank(tankBId);
+      if (!a || !b || a.id === b.id) return;
+      if (a.span !== b.span) {
+        return showToast("不同規格大小的魚缸無法直接互換，請先移至空位");
+      }
+      commitChange(() => {
+        const tmp = { rackId: a.rackId, tier: a.tier, startSlot: a.startSlot };
+        a.rackId = b.rackId; a.tier = b.tier; a.startSlot = b.startSlot;
+        b.rackId = tmp.rackId; b.tier = tmp.tier; b.startSlot = tmp.startSlot;
+        ui.moveTankId = null;
+        ui.selectedTankId = a.id;
+      }, `已互換 ${tankPositionCode(a)} 與 ${tankPositionCode(b)}`);
+    }
+
+    // ==================== EVENT DELEGATION ====================
+    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+      ui.sidebarCollapsed = !ui.sidebarCollapsed;
+      renderTopbar();
+    });
+
+    document.querySelectorAll(".view-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        clearMultiSelect();
+        ui.view = btn.dataset.view;
+        if (ui.view === "rack" && !ui.activeRackId && data.racks[0]) ui.activeRackId = data.racks[0].id;
+        window.scrollTo(0, 0);
+        render();
+      });
+    });
+
+    const searchInput = document.getElementById("search-input");
+    searchInput.addEventListener("input", e => {
+      ui.search = e.target.value;
+      render();
+    });
+    document.getElementById("btn-clear-search").addEventListener("click", () => {
+      ui.search = "";
+      searchInput.value = "";
+      render();
+    });
+
+    document.getElementById("btn-undo").addEventListener("click", undo);
+    document.getElementById("btn-print").addEventListener("click", () => openPrintModal());
+    document.getElementById("btn-backup").addEventListener("click", openBackupModal);
+    document.getElementById("btn-add-rack").addEventListener("click", () => openRackModal(null));
+    document.getElementById("btn-go-room").addEventListener("click", () => { clearMultiSelect(); ui.view = "room"; render(); });
+
+    function resetAllFilters() {
+      ui.search = "";
+      searchInput.value = "";
+      ui.filterStatus = "all";
+      ui.filterSex = "all";
+      ui.filterOwner = "all";
+      render();
+    }
+    document.getElementById("btn-reset-filters").addEventListener("click", resetAllFilters);
+
+    // Sidebar delegation
+    document.getElementById("sidebar").addEventListener("click", e => {
+      const rackBtn = e.target.closest("[data-select-rack]");
+      if (rackBtn) {
+        ui.activeRackId = rackBtn.dataset.selectRack;
+        ui.view = "rack";
+        render();
+        return;
+      }
+      const stBtn = e.target.closest("[data-filter-status]");
+      if (stBtn) { ui.filterStatus = stBtn.dataset.filterStatus; render(); return; }
+      const sexBtn = e.target.closest("[data-filter-sex]");
+      if (sexBtn) { ui.filterSex = sexBtn.dataset.filterSex; render(); return; }
+    });
+
+    document.getElementById("filter-owner").addEventListener("change", e => {
+      ui.filterOwner = e.target.value;
+      render();
+    });
+
+    // Main stage delegation
+    const mainStage = document.getElementById("main-stage");
+    mainStage.addEventListener("click", e => {
+      const target = e.target;
+
+      if (target.closest("#btn-cancel-move")) { ui.moveTankId = null; render(); return; }
+      if (target.closest("#btn-clear-all-filters")) { resetAllFilters(); return; }
+      if (target.closest("[data-quick-old]")) { ui.filterStatus = "old"; render(); return; }
+      if (target.closest("[data-quick-watch]")) { ui.filterStatus = "watch"; render(); return; }
+
+      const openRack = target.closest("[data-open-rack]");
+      if (openRack) {
+        ui.activeRackId = openRack.dataset.openRack;
+        ui.view = "rack";
+        window.scrollTo(0, 0);
+        render();
+        return;
+      }
+
+      const selectRack = target.closest("[data-select-rack]");
+      if (selectRack) {
+        ui.activeRackId = selectRack.dataset.selectRack;
+        render();
+        return;
+      }
+
+      if (target.closest("#btn-back-room")) { clearMultiSelect(); ui.view = "room"; window.scrollTo(0, 0); render(); return; }
+      if (target.closest("#btn-toggle-multi")) {
+        if (ui.multiSelectMode || ui.selectedTankIds.size > 0) {
+          clearMultiSelect();
+        } else {
+          ui.multiSelectMode = true;
+          if (ui.selectedTankId && getTank(ui.selectedTankId)) ui.selectedTankIds.add(ui.selectedTankId);
+        }
+        render();
+        return;
+      }
+      if (target.closest("#btn-select-all-rack")) {
+        data.tanks.filter(t => t.rackId === ui.activeRackId).forEach(t => ui.selectedTankIds.add(t.id));
+        ui.multiSelectMode = true;
+        render();
+        return;
+      }
+      if (target.closest("#btn-exit-multi")) { clearMultiSelect(); render(); return; }
+      if (target.closest("#btn-room-add-rack")) { openRackModal(null); return; }
+      if (target.closest("#btn-edit-rack") || target.closest("#btn-edit-rack-water")) {
+        openRackModal(getRack(ui.activeRackId));
+        return;
+      }
+
+      if (target.closest("#btn-room-add-tank") || target.closest("#btn-add-tank-here") || target.closest("#btn-list-add-tank")) {
+        const rid = ui.activeRackId || data.racks[0]?.id;
+        const pos = findFirstAvailableSlot(rid, 1) || { rackId: rid, tier: 1, startSlot: 1 };
+        openTankModal({ mode: "create", presetRackId: pos.rackId, presetTier: pos.tier, presetSlot: pos.startSlot });
+        return;
+      }
+
+      if (target.closest("#btn-export-csv")) { exportCsv(); return; }
+
+      // Empty slot clicked
+      const emptySlot = target.closest("[data-empty-slot]");
+      if (emptySlot) {
+        const rid = emptySlot.dataset.rack;
+        const tier = Number(emptySlot.dataset.tier);
+        const slot = Number(emptySlot.dataset.slot);
+        if (ui.moveTankId) {
+          moveTankToEmptySlot(ui.moveTankId, rid, tier, slot);
+        } else {
+          openTankModal({ mode: "create", presetRackId: rid, presetTier: tier, presetSlot: slot });
+        }
+        return;
+      }
+
+      // Tank card clicked
+      const tankEl = target.closest("[data-tank-id]");
+      if (tankEl) {
+        const tid = tankEl.dataset.tankId;
+        if (ui.moveTankId) {
+          if (ui.moveTankId === tid) {
+            ui.moveTankId = null;
+            render();
+          } else {
+            swapTanks(ui.moveTankId, tid);
+          }
+          return;
+        }
+        ui.locateTankId = null;
+        if (ui.multiSelectMode || e.ctrlKey || e.metaKey || e.shiftKey) {
+          if (ui.selectedTankIds.size === 0 && ui.selectedTankId && ui.selectedTankId !== tid && (e.ctrlKey || e.metaKey || e.shiftKey)) {
+            ui.selectedTankIds.add(ui.selectedTankId);
+          }
+          if (ui.selectedTankIds.has(tid)) {
+            ui.selectedTankIds.delete(tid);
+            const remaining = [...ui.selectedTankIds];
+            ui.selectedTankId = remaining.length ? remaining[remaining.length - 1] : null;
+          } else {
+            ui.selectedTankIds.add(tid);
+            ui.selectedTankId = tid;
+          }
+          if (ui.selectedTankIds.size > 0) ui.multiSelectMode = true;
+        } else {
+          ui.selectedTankIds.clear();
+          ui.selectedTankId = tid;
+        }
+        render();
+        return;
+      }
+
+      // Inspector actions
+      if (target.closest("#btn-close-inspector")) { ui.selectedTankId = null; render(); return; }
+
+      const deltaBtn = target.closest("[data-count-delta]");
+      if (deltaBtn && ui.selectedTankId) {
+        const tk = getTank(ui.selectedTankId);
+        if (!tk) return;
+        const delta = Number(deltaBtn.dataset.countDelta);
+        const next = Math.max(0, (Number(tk.count) || 0) + delta);
+        if (next === tk.count) return;
+        commitChange(() => { tk.count = next; });
+        return;
+      }
+
+      if (target.closest("#btn-edit-tank") && ui.selectedTankId) {
+        const tk = getTank(ui.selectedTankId);
+        if (tk) openTankModal({ mode: "edit", tank: tk });
+        return;
+      }
+
+      if (target.closest("#btn-move-tank") && ui.selectedTankId) {
+        ui.moveTankId = ui.selectedTankId;
+        render();
+        return;
+      }
+
+      if (target.closest("#btn-jump-list") && ui.selectedTankId) {
+        const tk = getTank(ui.selectedTankId);
+        if (!tk) return;
+        let cleared = false;
+        if (!matchesFilters(tk)) {
+          ui.search = "";
+          searchInput.value = "";
+          ui.filterStatus = "all";
+          ui.filterSex = "all";
+          ui.filterOwner = "all";
+          cleared = true;
+        }
+        clearMultiSelect();
+        ui.locateTankId = null;
+        ui.locateListTankId = tk.id;
+        ui.view = "list";
+        render();
+        showToast(`${cleared ? "已清除篩選並" : ""}在清單中定位至 ${tankPositionCode(tk)}${tk.strain ? `（${tk.strain}）` : ""}`);
+        requestAnimationFrame(() => {
+          const rowEl = document.querySelector(`tr[data-list-row="${tk.id}"]`);
+          if (rowEl) rowEl.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        });
+        clearTimeout(locateListTimer);
+        locateListTimer = setTimeout(() => {
+          if (ui.locateListTankId === tk.id) {
+            ui.locateListTankId = null;
+            const rowEl = document.querySelector(`tr[data-list-row="${tk.id}"]`);
+            if (rowEl) {
+              rowEl.classList.remove("list-locate-pulse");
+              const badge = rowEl.querySelector(".list-locate-badge");
+              if (badge) badge.remove();
+            }
+          }
+        }, 4500);
+        return;
+      }
+
+      if (target.closest("#btn-split-tank") && ui.selectedTankId) {
+        const tk = getTank(ui.selectedTankId);
+        if (!tk) return;
+        const pos = findFirstAvailableSlot(tk.rackId, tk.span, tk.tier) || findFirstAvailableSlot(tk.rackId, 1);
+        if (!pos) return showToast("目前此魚架已無空位，請先選擇其他魚架或新增魚架");
+        const clone = { ...tk, rackId: pos.rackId, tier: pos.tier, startSlot: pos.startSlot, count: Math.max(1, Math.floor((tk.count || 2) / 2)) };
+        openTankModal({ mode: "create", tank: clone, isSplit: true });
+        return;
+      }
+
+      if (target.closest("#btn-print-single") && ui.selectedTankId) {
+        const tk = getTank(ui.selectedTankId);
+        if (tk) openPrintModal(tk);
+        return;
+      }
+
+      if (target.closest("#btn-empty-to-clear")) {
+        const targetIds = getTargetTankIds();
+        const clearable = targetIds.map(id => getTank(id)).filter(tk => tk && tk.status !== "clear");
+        if (!clearable.length) return;
+        const msg = clearable.length > 1
+          ? `確定要將選取的 ${clearable.length} 個魚缸清空並保留透明空缸嗎？`
+          : `要將 ${tankPositionCode(clearable[0])} (${clearable[0].strain}) 清空並保留透明空缸嗎？`;
+        if (!confirm(msg)) return;
+        commitChange(() => {
+          clearable.forEach(tk => emptyTankToClear(tk));
+          clearMultiSelect();
+        }, clearable.length > 1 ? `已清空 ${clearable.length} 個魚缸為透明空缸` : "已清空為透明空缸");
+        return;
+      }
+
+      if (target.closest("#btn-delete-tank")) {
+        const targetIds = getTargetTankIds();
+        if (!targetIds.length) return;
+        const idSet = new Set(targetIds);
+        const first = getTank(targetIds[0]);
+        const msg = targetIds.length > 1
+          ? `確定要從架上移除選取的 ${targetIds.length} 個魚缸嗎？`
+          : `確定要從架上移除 ${tankPositionCode(first)} 嗎？`;
+        if (!confirm(msg)) return;
+        commitChange(() => {
+          data.tanks = data.tanks.filter(t => !idSet.has(t.id));
+          if (idSet.has(ui.selectedTankId)) ui.selectedTankId = null;
+          clearMultiSelect();
+        }, targetIds.length > 1 ? `已移出 ${targetIds.length} 個魚缸` : "已移出架位");
+        return;
+      }
+
+      // List view inline edit / empty / delete buttons
+      const listEditBtn = target.closest("[data-list-edit]");
+      if (listEditBtn) {
+        const tk = getTank(listEditBtn.dataset.listEdit);
+        if (tk) {
+          ui.selectedTankId = tk.id;
+          openTankModal({ mode: "edit", tank: tk });
+        }
+        return;
+      }
+
+      const listEmptyBtn = target.closest("[data-list-empty]");
+      if (listEmptyBtn) {
+        const tk = getTank(listEmptyBtn.dataset.listEmpty);
+        if (!tk || tk.status === "clear") return;
+        if (!confirm(`要將 ${tankPositionCode(tk)} (${tk.strain}) 清空並保留透明空缸嗎？`)) return;
+        commitChange(() => emptyTankToClear(tk), `已將 ${tankPositionCode(tk)} 清空為空缸`);
+        return;
+      }
+
+      const listDeleteBtn = target.closest("[data-list-delete]");
+      if (listDeleteBtn) {
+        const tk = getTank(listDeleteBtn.dataset.listDelete);
+        if (!tk) return;
+        if (!confirm(`確定要從架上移除 ${tankPositionCode(tk)} 嗎？`)) return;
+        commitChange(() => {
+          data.tanks = data.tanks.filter(t => t.id !== tk.id);
+          if (ui.selectedTankId === tk.id) ui.selectedTankId = null;
+        }, `已將 ${tankPositionCode(tk)} 移出架位`);
+        return;
+      }
+
+      // Table sort & row jump with highlight/bounce locate
+      const sortTh = target.closest("[data-sort]");
+      if (sortTh) {
+        const k = sortTh.dataset.sort;
+        if (ui.sortKey === k) ui.sortDir = ui.sortDir === "asc" ? "desc" : "asc";
+        else { ui.sortKey = k; ui.sortDir = "asc"; }
+        render();
+        return;
+      }
+
+      const jumpRow = target.closest("[data-jump-tank]");
+      if (jumpRow) {
+        const tk = getTank(jumpRow.dataset.jumpTank);
+        if (tk) {
+          ui.activeRackId = tk.rackId;
+          ui.selectedTankId = tk.id;
+          ui.locateTankId = tk.id;
+          ui.view = "rack";
+          render();
+          window.scrollTo(0, 0);
+          showToast(`已定位至 ${tankPositionCode(tk)}${tk.strain ? `（${tk.strain}）` : ""}`);
+          requestAnimationFrame(() => {
+            const el = document.querySelector(`[data-tank-id="${tk.id}"]`);
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+          });
+          clearTimeout(locateTimer);
+          locateTimer = setTimeout(() => {
+            if (ui.locateTankId === tk.id) {
+              ui.locateTankId = null;
+              const el = document.querySelector(`[data-tank-id="${tk.id}"]`);
+              if (el) {
+                el.classList.remove("locate-pulse");
+                const pin = el.querySelector(".locate-pin");
+                if (pin) pin.remove();
+              }
+            }
+          }, 4200);
+        }
+        return;
+      }
+
+      const listRow = target.closest("tr[data-list-row]");
+      if (listRow) {
+        ui.selectedTankId = listRow.dataset.listRow;
+        ui.locateListTankId = null;
+        render();
+        return;
+      }
+    });
+
+    mainStage.addEventListener("change", e => {
+      if (e.target.id === "select-label-mode") {
+        ui.labelMode = e.target.value;
+        render();
+      }
+    });
+
+    // Drag & Drop support on Rack View
+    mainStage.addEventListener("dragstart", e => {
+      const tankEl = e.target.closest("[data-tank-id]");
+      if (!tankEl) return;
+      ui.dragTankId = tankEl.dataset.tankId;
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", ui.dragTankId);
+    });
+    mainStage.addEventListener("dragover", e => {
+      if (!ui.dragTankId) return;
+      if (e.target.closest("[data-empty-slot]") || e.target.closest("[data-tank-id]")) {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      }
+    });
+    mainStage.addEventListener("drop", e => {
+      if (!ui.dragTankId) return;
+      e.preventDefault();
+      const draggedId = ui.dragTankId;
+      ui.dragTankId = null;
+      const emptyEl = e.target.closest("[data-empty-slot]");
+      if (emptyEl) {
+        moveTankToEmptySlot(draggedId, emptyEl.dataset.rack, Number(emptyEl.dataset.tier), Number(emptyEl.dataset.slot));
+        return;
+      }
+      const targetTank = e.target.closest("[data-tank-id]");
+      if (targetTank && targetTank.dataset.tankId !== draggedId) {
+        swapTanks(draggedId, targetTank.dataset.tankId);
+      }
+    });
+    mainStage.addEventListener("dragend", () => { ui.dragTankId = null; });
+
+    // Modal backdrop close
+    document.getElementById("modal-backdrop").addEventListener("click", e => {
+      if (e.target.id === "modal-backdrop" || e.target.closest("[data-close-modal]")) {
+        closeModal();
+      }
+    });
+
+    // JSON Import Handler
+    document.getElementById("json-file-input").addEventListener("change", e => {
+      const file = e.target.files?.[0];
+      e.target.value = "";
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.racks) || !Array.isArray(parsed.tanks)) {
+            throw new Error("Invalid format");
+          }
+          commitChange(() => {
+            data = normalizeData(parsed);
+            ui.activeRackId = data.racks[0]?.id || null;
+            ui.selectedTankId = null;
+            ui.moveTankId = null;
+          }, `成功匯入 ${parsed.racks.length} 座魚架、${parsed.tanks.length} 個魚缸`);
+          closeModal();
+        } catch (err) {
+          showToast("匯入失敗：檔案格式不正確");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", e => {
+      const inInput = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName);
+      if (e.key === "/" && !inInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      } else if (e.key === "Escape") {
+        if (!document.getElementById("modal-backdrop").classList.contains("hidden")) {
+          closeModal();
+        } else if (ui.moveTankId) {
+          ui.moveTankId = null;
+          render();
+        } else if (ui.multiSelectMode || ui.selectedTankIds.size > 0) {
+          clearMultiSelect();
+          render();
+        } else if (inInput && document.activeElement === searchInput) {
+          searchInput.blur();
+        }
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !inInput) {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    // Initial render
+    render();
+  })();
+  </script>
+</body>
+</html>
